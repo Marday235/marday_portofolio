@@ -54,7 +54,6 @@ export default function Navbar({ settings }: { settings?: Settings }) {
   const links = [
     { href: "/#projets", label: t("navProjects") },
     { href: "/#parcours", label: t("navJourney") },
-    { href: "/#competences", label: t("navSkills") },
     { href: "/#galerie", label: t("navGallery") },
     { href: "/#contact", label: t("navContact") },
   ];

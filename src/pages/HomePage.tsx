@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import { Hero, Journey, Projects, Skills, Stats, Testimonials } from "@/components/site/Sections";
+import { Hero, Journey, Projects, Skills, Testimonials } from "@/components/site/Sections";
 import Contact from "@/components/site/Contact";
 import Gallery from "@/components/site/Gallery";
 import { useLang } from "@/lib/i18n";
@@ -11,13 +11,12 @@ export default function HomePage() {
   const { t } = useLang();
 
   useEffect(() => {
-    document.title = `Abdoulaye Wardougou — ${t("role")} · Marday 235`;
+    document.title = `Abdoulaye Wardougou, ${t("role")}`;
   }, [t]);
 
   return (
     <>
       <Hero settings={data?.settings} />
-      <Stats settings={data?.settings} />
       <Projects data={data} />
       <Journey items={data?.timeline} />
       <Skills items={data?.skills} />

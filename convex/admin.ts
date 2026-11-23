@@ -429,3 +429,79 @@ export const seedInit = internalMutation({
   args: {},
   handler: async (ctx) => runSeed(ctx),
 });
+
+/**
+ * Passe une base existante au profil « Fondateur et CEO de Marday », depuis le terminal :
+ * `npx convex run admin:applyFounderProfile`
+ * Phrase d'accroche, Reelix en premier, mini-jeux masqués (pas supprimés),
+ * parcours Marday + ASEEST/D, période freelance close. Peut être relancée sans doublon.
+ */
+export const applyFounderProfile = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const settings = await ensureSettings(ctx);
+    await ctx.db.patch(settings._id, { tagline: DEFAULT_SETTINGS.tagline });
+
+    for (const seed of SEED_PROJECTS) {
+      const row = await ctx.db
+        .query("projects")
+        .withIndex("by_slug", (q) => q.eq("slug", seed.slug))
+        .unique();
+      if (!row) continue;
+      if (seed.category === "main") await ctx.db.patch(row._id, { order: seed.order, summary: seed.summary });
+      else await ctx.db.patch(row._id, { status: "draft" });
+    }
+
+    const timeline = await ctx.db.query("timeline").collect();
+    const has = (fr: string) => timeline.find((it) => it.title.fr === fr);
+    for (const seed of SEED_TIMELINE) {
+      const row = has(seed.title.fr);
+      if (!row) await ctx.db.insert("timeline", seed);
+      else if (seed.end) await ctx.db.patch(row._id, { end: seed.end, order: seed.order, description: seed.description });
+      else await ctx.db.patch(row._id, { order: seed.order });
+    }
+    return true;
+  },
+});
+
+/**
+ * Met une base existante à jour avec les projets de départ, depuis le terminal :
+ * `npx convex run admin:syncSeedProjects '{"remove":["souk-tchad"]}'`
+ * - supprime les projets dont le slug est dans `remove` (et leurs images importées) ;
+ * - ajoute les projets de départ qui manquent ;
+ * - donne leur capture aux projets existants qui n'ont encore aucune image ;
+ * - remet le résumé de départ pour les slugs listés dans `refreshSummary`.
+ * Les autres textes ne sont jamais modifiés : les retouches faites dans l'admin restent.
+ */
+export const syncSeedProjects = internalMutation({
+  args: { remove: v.optional(v.array(v.string())), refreshSummary: v.optional(v.array(v.string())) },
+  handler: async (ctx, { remove = [], refreshSummary = [] }) => {
+    const bySlug = (slug: string) =>
+      ctx.db
+        .query("projects")
+        .withIndex("by_slug", (q) => q.eq("slug", slug))
+        .unique();
+    const removed: string[] = [];
+    const added: string[] = [];
+    for (const slug of remove) {
+      const row = await bySlug(slug);
+      if (!row) continue;
+      for (const img of row.imageIds) await ctx.storage.delete(img);
+      await ctx.db.delete(row._id);
+      removed.push(slug);
+    }
+    for (const p of SEED_PROJECTS) {
+      const row = await bySlug(p.slug);
+      if (!row) {
+        await ctx.db.insert("projects", p);
+        added.push(p.slug);
+      } else {
+        if (row.imageIds.length === 0 && row.staticImages.length === 0 && p.staticImages.length > 0) {
+          await ctx.db.patch(row._id, { staticImages: p.staticImages });
+        }
+        if (refreshSummary.includes(p.slug)) await ctx.db.patch(row._id, { summary: p.summary });
+      }
+    }
+    return { removed, added };
+  },
+});

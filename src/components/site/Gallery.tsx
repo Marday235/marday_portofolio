@@ -16,6 +16,49 @@ const SHAPES = [
   "w-[240px] h-[260px] sm:w-[320px] sm:h-[340px]",
 ];
 
+/** Vignette légère (480 px) pour les photos de départ ; la photo entière ne sert qu'à l'agrandissement. */
+function thumb(url: string) {
+  return url.startsWith("/galerie/") ? url.replace("/galerie/", "/galerie/thumb/") : url;
+}
+
+function Tile({
+  p,
+  i,
+  caption,
+  onOpen,
+  shape,
+  hidden,
+}: {
+  p: Photo;
+  i: number;
+  caption: string;
+  onOpen: (i: number) => void;
+  shape: string;
+  hidden?: boolean;
+}) {
+  return (
+    <button
+      onClick={() => onOpen(i)}
+      tabIndex={hidden ? -1 : 0}
+      className={cn(
+        "skeleton relative block overflow-hidden rounded-lg ring-1 ring-fg/10 transition-shadow duration-300 hover:ring-2 hover:ring-td-yellow cursor-zoom-in",
+        shape,
+      )}
+    >
+      <Img
+        src={thumb(p.url)}
+        alt={caption || "Photo"}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="absolute inset-0 size-full object-cover"
+      />
+      {caption && <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />}
+      {caption && <span className="absolute inset-x-4 bottom-3.5 text-left text-xs font-medium text-fg sm:text-sm">{caption}</span>}
+    </button>
+  );
+}
+
 export default function Gallery({ photos }: { photos?: Photo[] }) {
   const { t, L } = useLang();
   const [open, setOpen] = useState<number | null>(null);
@@ -53,8 +96,17 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
         </button>
       </div>
 
-      {/* Bandes de photos en mouvement */}
-      <div className="relative mt-12 space-y-4 sm:mt-16 sm:space-y-5">
+      {/* Téléphone : une seule bande que l'on fait glisser au doigt, sans animation */}
+      <ul className="mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:hidden">
+        {photos.map((p, i) => (
+          <li key={p._id} className="shrink-0 snap-start">
+            <Tile p={p} i={i} caption={L(p.caption)} onOpen={setOpen} shape="w-[70vw] max-w-[280px] aspect-[3/4]" />
+          </li>
+        ))}
+      </ul>
+
+      {/* Grand écran : deux bandes qui défilent */}
+      <div className="relative mt-16 hidden space-y-5 sm:block">
         <Row items={fill(rowA)} direction="left" speed="55s" onOpen={setOpen} L={L} />
         <Row items={fill(rowB)} direction="right" speed="48s" onOpen={setOpen} L={L} offset={2} />
       </div>
@@ -93,29 +145,7 @@ function Row({
           const dup = k >= items.length;
           return (
             <li key={k} className="shrink-0" aria-hidden={dup || undefined}>
-              <button
-                onClick={() => onOpen(i)}
-                tabIndex={dup ? -1 : 0}
-                className={cn(
-                  "skeleton group relative block overflow-hidden rounded-lg ring-1 ring-fg/10 transition-shadow duration-300 hover:ring-2 hover:ring-td-yellow cursor-zoom-in",
-                  SHAPES[(k + offset) % SHAPES.length],
-                )}
-              >
-                <Img
-                  src={p.url}
-                  alt={caption || "Photo"}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  className="absolute inset-0 size-full object-cover"
-                />
-                {caption && <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />}
-                {caption && (
-                  <span className="absolute inset-x-4 bottom-3.5 text-left text-xs font-medium text-fg sm:text-sm">
-                    {caption}
-                  </span>
-                )}
-              </button>
+              <Tile p={p} i={i} caption={caption} onOpen={onOpen} shape={SHAPES[(k + offset) % SHAPES.length]} hidden={dup} />
             </li>
           );
         })}

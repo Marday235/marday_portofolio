@@ -60,13 +60,13 @@ test("seed, project CRUD, slug clash, ordering, drafts hidden", async () => {
   expect(await t.mutation(api.admin.seed, { token })).toBe(true);
   expect(await t.mutation(api.admin.seed, { token })).toBe(false);
   let h = await t.query(api.public.home, {});
-  expect(h.mainProjects.map(p => p.slug)).toEqual(["aseest-d", "souk-tchad"]);
-  expect(h.otherProjects).toHaveLength(3);
-  expect(h.otherProjects[0].images).toEqual(["/projets/game-card.webp"]);
+  expect(h.mainProjects.map(p => p.slug)).toEqual(["reelix", "aseest-d"]);
+  expect(h.mainProjects[0].images).toEqual(["/projets/reelix.webp"]);
+  expect(h.otherProjects).toHaveLength(0); // mini-jeux en brouillon
 
   const base = h.mainProjects[0];
   const { _id, _creationTime, order, images, ...data } = base;
-  await expect(t.mutation(api.admin.saveProject, { token, data: { ...data, slug: "souk-tchad" } })).rejects.toThrow(/déjà utilisée/);
+  await expect(t.mutation(api.admin.saveProject, { token, data: { ...data, slug: "aseest-d" } })).rejects.toThrow(/déjà utilisée/);
   const newId = await t.mutation(api.admin.saveProject, { token, data: { ...data, slug: "", title: { fr: "Mon Été Génial!", en: "" }, status: "draft" } });
   const all = await t.query(api.admin.listProjects, { token });
   const created = all.find(p => p._id === newId)!;
@@ -78,9 +78,9 @@ test("seed, project CRUD, slug clash, ordering, drafts hidden", async () => {
 
   await t.mutation(api.admin.move, { token, table: "projects", id: all[1]._id, direction: "up" });
   h = await t.query(api.public.home, {});
-  expect(h.mainProjects.map(p => p.slug)).toEqual(["souk-tchad", "aseest-d"]);
-  const pp = await t.query(api.public.project, { slug: "souk-tchad" });
-  expect(pp!.next!.slug).toBe("aseest-d");
+  expect(h.mainProjects.map(p => p.slug)).toEqual(["aseest-d", "reelix"]);
+  const pp = await t.query(api.public.project, { slug: "aseest-d" });
+  expect(pp!.next!.slug).toBe("reelix");
 
   await t.mutation(api.admin.removeProject, { token, id: newId });
   expect((await t.query(api.admin.listProjects, { token })).length).toBe(5);
@@ -179,4 +179,17 @@ test("login with email + personal code, rate limited", async () => {
   for (let i = 0; i < 2; i++) await t.mutation(api.auth.loginWithCode, { email: "admin@example.com", code: "bad" });
   expect(await t.mutation(api.auth.loginWithCode, { email: "admin@example.com", code: "secret-code" })).toMatchObject({ ok: false, error: expect.stringContaining("Trop") });
   delete process.env.ADMIN_CODE_HASH;
+});
+
+test("founder profile: applies to an old database without duplicates", async () => {
+  const t = convexTest(schema, modules);
+  await t.run(async (ctx) => {
+    await ctx.db.insert("timeline", { kind: "work", title: { fr: "Développeur Full Stack freelance", en: "" }, place: "Douala", start: "2023", description: { fr: "", en: "" }, order: 0 });
+  });
+  await t.mutation(internal.admin.applyFounderProfile, {});
+  await t.mutation(internal.admin.applyFounderProfile, {});
+  const h = await t.query(api.public.home, {});
+  expect(h.settings.tagline.fr).toContain("Marday");
+  expect(h.timeline.map((it) => it.title.fr)).toEqual(["Fondateur et CEO", "Chargé des affaires extérieures", "Développeur Full Stack freelance"]);
+  expect(h.timeline[2].end).toBe("2026");
 });

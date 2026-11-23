@@ -105,6 +105,12 @@
   background-repeat: no-repeat;
   animation: skeleton-sweep 1.6s ease-in-out infinite;
 }
+/* Image arrivée : on coupe la brillance derrière elle */
+.skeleton:has(> img.is-loaded),
+.skeleton:has(> div > img.is-loaded) {
+  animation: none;
+  background-image: none;
+}
 .loader-bar::after {
   content: "";
   position: absolute;

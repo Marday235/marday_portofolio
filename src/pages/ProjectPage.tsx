@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { api } from "../../convex/_generated/api";
 import Reveal from "@/components/fx/Reveal";
-import ProjectCover from "@/components/site/ProjectCover";
+import ProjectCover, { BrowserMockup } from "@/components/site/ProjectCover";
 import { Button } from "@/components/ui/button";
 import { Img } from "@/components/ui/img";
 import NotFound from "./NotFound";
@@ -89,13 +89,11 @@ export default function ProjectPage() {
 
       <Reveal delay={0.1} className="mt-12">
         {p.images.length > 0 ? (
-          <button onClick={() => setZoom(p.images[0])} className="group block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line">
-            <ProjectCover image={p.images[0]} title={title} slug={p.slug} className="aspect-[16/9]" />
+          <button onClick={() => setZoom(p.images[0])} className="block w-full cursor-zoom-in text-left">
+            <BrowserMockup image={p.images[0]} title={title} slug={p.slug} url={p.liveUrl} />
           </button>
         ) : (
-          <div className="group overflow-hidden rounded-lg border border-line">
-            <ProjectCover title={title} slug={p.slug} className="aspect-[16/9]" />
-          </div>
+          <BrowserMockup title={title} slug={p.slug} url={p.liveUrl} />
         )}
       </Reveal>
 

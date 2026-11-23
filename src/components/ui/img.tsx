@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * Image qui apparaît en fondu une fois chargée.
- * Le parent porte la classe `skeleton` : l'effet de brillance reste visible
- * tant que l'image n'est pas arrivée (utile en connexion lente).
+ * Le parent porte la classe `skeleton` : la brillance reste visible tant que
+ * l'image n'est pas arrivée, puis s'arrête (classe `is-loaded`) pour ne plus
+ * consommer de calcul, ce qui compte beaucoup sur les petits téléphones.
  */
 export function Img({ className, onLoad, ...props }: ImgHTMLAttributes<HTMLImageElement>) {
   const ref = useRef<HTMLImageElement>(null);
@@ -24,11 +25,7 @@ export function Img({ className, onLoad, ...props }: ImgHTMLAttributes<HTMLImage
         setLoaded(true);
         onLoad?.(e);
       }}
-      className={cn(
-        "transition-[opacity,filter,transform] duration-700 ease-out",
-        loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
-        className,
-      )}
+      className={cn("transition-opacity duration-500 ease-out", loaded ? "is-loaded opacity-100" : "opacity-0", className)}
     />
   );
 }
