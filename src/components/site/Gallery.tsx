@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import type { HomeData } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -18,18 +18,16 @@ const SHAPES = [
 
 export default function Gallery({ photos }: { photos?: Photo[] }) {
   const { t, L } = useLang();
-  const reduce = useReducedMotion();
   const [open, setOpen] = useState<number | null>(null);
   if (!photos) {
     return (
-      <section className="relative overflow-hidden pt-24 sm:pt-32" aria-hidden="true">
-        <div className="container-x space-y-5">
-          <div className="skeleton h-8 w-32 rounded-full" />
-          <div className="skeleton h-12 w-2/3 rounded-xl sm:h-16" />
+      <section className="relative overflow-hidden pt-28 sm:pt-40" aria-hidden="true">
+        <div className="container-x">
+          <div className="skeleton h-10 w-2/3 rounded-md sm:h-12" />
         </div>
         <div className="mt-12 flex gap-4 pl-5 sm:pl-8">
           {[0, 1, 2, 3, 0, 1].map((s, k) => (
-            <div key={k} className={cn("skeleton shrink-0 rounded-[1.75rem]", SHAPES[s])} />
+            <div key={k} className={cn("skeleton shrink-0 rounded-lg", SHAPES[s])} />
           ))}
         </div>
       </section>
@@ -44,83 +42,19 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
   // Assez de photos pour remplir un grand écran
   const fill = <T,>(arr: T[]) => (arr.length >= 6 ? arr : [...arr, ...arr, ...arr]).slice(0, Math.max(arr.length, 6));
 
-  const titleWords = t("galleryTitle").split(" ");
-  const lastWord = titleWords.pop()!;
-
   return (
-    <section className="relative pt-24 sm:pt-32" aria-labelledby="galerie">
-      {/* En-tête */}
-      <div className="container-x relative">
-        <motion.span
-          id="galerie"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-td-yellow backdrop-blur"
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-td-yellow opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-td-yellow" />
-          </span>
-          {t("galleryEyebrow")}
-        </motion.span>
-
-        <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="max-w-3xl text-4xl font-bold leading-[0.95] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-            {titleWords.map((w, i) => (
-              <motion.span
-                key={i}
-                className="mr-[0.25em] inline-block"
-                initial={reduce ? false : { opacity: 0, y: 40, filter: "blur(10px)" }}
-                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {w}
-              </motion.span>
-            ))}
-            <motion.span
-              className="relative isolate inline-block px-[0.1em] italic text-ink"
-              initial={reduce ? false : { opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.08 * titleWords.length, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <motion.span
-                className="absolute inset-x-0 bottom-[0.04em] top-[0.12em] -z-10 origin-left rounded-[0.12em] bg-td-yellow"
-                initial={reduce ? false : { scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: 0.08 * titleWords.length + 0.3, ease: [0.22, 1, 0.36, 1] }}
-              />
-              <span className="relative">{lastWord}</span>
-            </motion.span>
-          </h2>
-
-          <button
-            onClick={() => setOpen(0)}
-            className="group inline-flex items-center gap-3 self-start rounded-full bg-white/[0.06] py-2 pl-5 pr-2 text-sm font-medium transition-colors hover:bg-white/10 lg:self-auto cursor-pointer"
-          >
-            {t("seeAll")}
-            <span className="font-display tabular-nums text-muted">{String(photos.length).padStart(2, "0")}</span>
-            <span className="grid size-9 place-items-center rounded-full bg-td-yellow text-ink transition-transform group-hover:rotate-45">
-              <ArrowUpRight className="size-4" />
-            </span>
-          </button>
-        </div>
+    <section className="relative pt-28 sm:pt-40" aria-labelledby="galerie">
+      <div className="container-x flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <h2 id="galerie" className="max-w-3xl text-[clamp(1.85rem,4.4vw,3rem)] font-semibold leading-[1.08] text-balance">
+          {t("galleryTitle")}
+        </h2>
+        <button onClick={() => setOpen(0)} className="text-link shrink-0 self-start text-sm font-medium sm:self-auto cursor-pointer">
+          {t("seeAll")} ({photos.length})
+        </button>
       </div>
 
       {/* Bandes de photos en mouvement */}
-      <div className="relative isolate mt-12 space-y-4 sm:mt-16 sm:space-y-5">
-        {/* Grand texte en contour qui défile derrière */}
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 overflow-hidden" aria-hidden>
-          <div className="marquee-track marquee-right font-display text-[22vw] font-bold leading-none tracking-tighter text-outline" style={{ ["--marquee-speed" as string]: "60s" }}>
-            <span className="pr-[0.3em]">MARDAY 235 ✦ DOUALA ✦</span>
-            <span className="pr-[0.3em]">MARDAY 235 ✦ DOUALA ✦</span>
-          </div>
-        </div>
-
+      <div className="relative mt-12 space-y-4 sm:mt-16 sm:space-y-5">
         <Row items={fill(rowA)} direction="left" speed="55s" onOpen={setOpen} L={L} />
         <Row items={fill(rowB)} direction="right" speed="48s" onOpen={setOpen} L={L} offset={2} />
       </div>
@@ -163,7 +97,7 @@ function Row({
                 onClick={() => onOpen(i)}
                 tabIndex={dup ? -1 : 0}
                 className={cn(
-                  "skeleton group relative block overflow-hidden rounded-[1.75rem] ring-1 ring-white/10 transition-all duration-500 hover:-translate-y-1.5 hover:ring-td-yellow/60 hover:shadow-[0_30px_60px_-20px_rgba(254,203,0,0.35)] cursor-zoom-in",
+                  "skeleton group relative block overflow-hidden rounded-lg ring-1 ring-fg/10 transition-shadow duration-300 hover:ring-2 hover:ring-td-yellow cursor-zoom-in",
                   SHAPES[(k + offset) % SHAPES.length],
                 )}
               >
@@ -173,14 +107,11 @@ function Row({
                   loading="lazy"
                   decoding="async"
                   draggable={false}
-                  className="absolute inset-0 size-full object-cover duration-[1200ms] group-hover:scale-110"
+                  className="absolute inset-0 size-full object-cover"
                 />
-                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
-                <span className="absolute left-4 top-3 font-display text-2xl font-bold text-white/90 drop-shadow">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                {caption && <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />}
                 {caption && (
-                  <span className="absolute inset-x-3 bottom-3 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs font-medium text-white backdrop-blur-md transition-transform duration-500 group-hover:-translate-y-1 sm:text-sm">
+                  <span className="absolute inset-x-4 bottom-3.5 text-left text-xs font-medium text-fg sm:text-sm">
                     {caption}
                   </span>
                 )}

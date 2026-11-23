@@ -12,7 +12,7 @@ export default function Footer({ settings }: { settings?: Settings }) {
         <div className="flex flex-col items-center gap-2 sm:items-start">
           <Logo />
           <p className="text-sm text-muted">
-            © {new Date().getFullYear()} Abdoulaye Wardougou · Marday 235. {t("rights")}
+            © {new Date().getFullYear()} Abdoulaye Wardougou, Marday 235. {t("rights")}
           </p>
           <p className="text-xs text-muted/70">{t("madeIn")} 🇹🇩</p>
         </div>

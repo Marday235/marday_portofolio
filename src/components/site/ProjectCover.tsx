@@ -1,12 +1,8 @@
 import { cn } from "@/lib/utils";
 import { Img } from "@/components/ui/img";
 
-const PALETTES = [
-  ["#2f6bff", "#0b1a4a"],
-  ["#fecb00", "#3a2c00"],
-  ["#e5304a", "#3d0a13"],
-  ["#7c5cff", "#1c1240"],
-];
+/** Couleur d'accent du visuel de remplacement : une des trois du drapeau. */
+const PALETTES = ["#2f5bff", "#fecb00", "#d7263d"];
 
 function hash(s: string) {
   let h = 0;
@@ -41,37 +37,15 @@ export default function ProjectCover({
       </div>
     );
   }
-  const [c1, c2] = PALETTES[hash(slug) % PALETTES.length];
+  const color = PALETTES[hash(slug) % PALETTES.length];
   const short = title.split(/[—–-]/)[0].trim();
   return (
     <div
-      className={cn("relative flex items-center justify-center overflow-hidden", className)}
-      style={{ background: `radial-gradient(120% 120% at 0% 0%, ${c1}55, ${c2} 55%, #07070d)` }}
+      className={cn("relative flex items-end overflow-hidden bg-surface p-[6%]", className)}
+      style={{ backgroundImage: `radial-gradient(90% 120% at 100% 0%, ${color}33, transparent 60%)` }}
     >
-      <div
-        className="absolute inset-0 opacity-30"
-        style={{
-          backgroundImage: "radial-gradient(rgba(255,255,255,.25) 1px, transparent 1px)",
-          backgroundSize: "18px 18px",
-        }}
-      />
-      {/* Fenêtre de navigateur stylisée */}
-      <div className="relative w-[78%] rounded-xl border border-white/15 bg-ink/70 shadow-2xl backdrop-blur transition-transform duration-700 group-hover:-translate-y-1">
-        <div className="flex gap-1.5 border-b border-white/10 px-3 py-2">
-          <span className="size-2 rounded-full bg-td-red/80" />
-          <span className="size-2 rounded-full bg-td-yellow/80" />
-          <span className="size-2 rounded-full bg-td-blue/80" />
-        </div>
-        <div className="px-5 py-7 sm:py-10">
-          <p className="font-display text-2xl font-bold sm:text-3xl" style={{ color: c1 }}>
-            {short}
-          </p>
-          <div className="mt-4 space-y-2">
-            <div className="h-2 w-3/4 rounded-full bg-white/15" />
-            <div className="h-2 w-1/2 rounded-full bg-white/10" />
-          </div>
-        </div>
-      </div>
+      <span className="absolute right-[6%] top-[8%] h-1 w-12 rounded-full" style={{ background: color }} aria-hidden="true" />
+      <p className="font-display text-[clamp(1.6rem,5vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] text-fg">{short}</p>
     </div>
   );
 }

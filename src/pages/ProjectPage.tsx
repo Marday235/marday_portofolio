@@ -66,8 +66,8 @@ export default function ProjectPage() {
       </Button>
 
       <Reveal className="mt-6 max-w-3xl">
-        <p className="eyebrow">{p.year}</p>
-        <h1 className="mt-3 text-4xl font-bold text-balance sm:text-5xl">{title}</h1>
+        <p className="text-sm text-muted">{p.year}</p>
+        <h1 className="mt-3 text-[clamp(2.2rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">{title}</h1>
         <p className="mt-5 text-lg text-pretty text-muted">{L(p.summary)}</p>
         <div className="mt-7 flex flex-wrap gap-2">
           {p.liveUrl && (
@@ -89,11 +89,11 @@ export default function ProjectPage() {
 
       <Reveal delay={0.1} className="mt-12">
         {p.images.length > 0 ? (
-          <button onClick={() => setZoom(p.images[0])} className="group card block w-full cursor-zoom-in overflow-hidden">
+          <button onClick={() => setZoom(p.images[0])} className="group block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line">
             <ProjectCover image={p.images[0]} title={title} slug={p.slug} className="aspect-[16/9]" />
           </button>
         ) : (
-          <div className="group card overflow-hidden">
+          <div className="group overflow-hidden rounded-lg border border-line">
             <ProjectCover title={title} slug={p.slug} className="aspect-[16/9]" />
           </div>
         )}
@@ -103,50 +103,44 @@ export default function ProjectPage() {
         {hasBody && <div className="space-y-10">
           {problem && (
             <Reveal>
-              <h2 className="text-2xl font-bold">{t("problem")}</h2>
-              <p className="mt-3 whitespace-pre-line text-pretty text-fg/80">{problem}</p>
+              <h2 className="text-2xl font-semibold">{t("problem")}</h2>
+              <p className="mt-3 whitespace-pre-line text-pretty leading-relaxed text-fg/85 sm:text-lg">{problem}</p>
             </Reveal>
           )}
           {solution && (
             <Reveal>
-              <h2 className="text-2xl font-bold">{t("solution")}</h2>
-              <p className="mt-3 whitespace-pre-line text-pretty text-fg/80">{solution}</p>
+              <h2 className="text-2xl font-semibold">{t("solution")}</h2>
+              <p className="mt-3 whitespace-pre-line text-pretty leading-relaxed text-fg/85 sm:text-lg">{solution}</p>
             </Reveal>
           )}
           {p.images.length > 1 && (
             <div className="grid gap-4 sm:grid-cols-2">
               {p.images.slice(1).map((src) => (
-                <button key={src} onClick={() => setZoom(src)} className="group card cursor-zoom-in overflow-hidden">
+                <button key={src} onClick={() => setZoom(src)} className="group cursor-zoom-in overflow-hidden rounded-md border border-line">
                   <ProjectCover image={src} title={title} slug={p.slug} className="aspect-[16/10]" />
                 </button>
               ))}
             </div>
           )}
         </div>}
-        <aside className={hasBody ? "card h-fit space-y-5 p-6 lg:sticky lg:top-24" : "card flex flex-wrap gap-x-12 gap-y-5 p-6 sm:w-fit"}>
+        <aside className={hasBody ? "h-fit space-y-6 border-t border-line pt-6 lg:sticky lg:top-24" : "flex flex-wrap gap-x-14 gap-y-6 border-t border-line pt-6"}>
           <div>
-            <p className="text-xs uppercase tracking-wider text-muted">{t("year")}</p>
+            <p className="text-sm text-muted">{t("year")}</p>
             <p className="mt-1 font-medium">{p.year}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wider text-muted">{t("stack")}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {p.techs.map((tech) => (
-                <li key={tech} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs">
-                  {tech}
-                </li>
-              ))}
-            </ul>
+            <p className="text-sm text-muted">{t("stack")}</p>
+            <p className="mt-1 font-medium">{p.techs.join(", ")}</p>
           </div>
         </aside>
       </div>
 
       {next && (
         <Reveal className="mt-20">
-          <Link to={`/projets/${next.slug}`} className="group card flex items-center justify-between p-6 transition-colors hover:border-white/20 sm:p-8">
+          <Link to={`/projets/${next.slug}`} className="group flex items-center justify-between border-y border-line py-8 transition-colors">
             <div>
               <p className="text-sm text-muted">{t("nextProject")}</p>
-              <p className="mt-1 font-display text-2xl font-bold group-hover:text-td-yellow">{L(next.title)}</p>
+              <p className="mt-2 font-display text-2xl font-semibold transition-colors group-hover:text-td-yellow sm:text-3xl">{L(next.title)}</p>
             </div>
             <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
           </Link>

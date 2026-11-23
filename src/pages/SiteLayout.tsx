@@ -45,9 +45,17 @@ export default function SiteLayout() {
         Aller au contenu
       </a>
       <Navbar settings={data?.settings} />
-      <main id="main">
-        <Outlet />
-      </main>
+      <div className="relative">
+        {/* Colonne tricolore qui longe la page (grands écrans) ; le parcours s'y accroche */}
+        <span
+          className="tricolor spine-draw pointer-events-none absolute bottom-0 top-28 hidden xl:block sm:top-36"
+          style={{ left: "calc(50% - 36rem - 1rem - 5px)" }}
+          aria-hidden="true"
+        />
+        <main id="main">
+          <Outlet />
+        </main>
+      </div>
       <Footer settings={data?.settings} />
     </>
   );

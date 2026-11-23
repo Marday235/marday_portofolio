@@ -22,6 +22,8 @@ const dict = {
   busy: { fr: "Actuellement en mission", en: "Currently booked" },
   hello: { fr: "Salut, je suis", en: "Hi, I'm" },
   role: { fr: "Développeur Full Stack", en: "Full Stack Developer" },
+  heroRole: { fr: "Développeur full stack à Douala.", en: "Full stack developer based in Douala." },
+  basedIn: { fr: "Douala, Cameroun. Originaire du Tchad.", en: "Douala, Cameroon. Originally from Chad." },
   seeProjects: { fr: "Voir mes projets", en: "See my work" },
   contactMe: { fr: "Me contacter", en: "Get in touch" },
   projectsEyebrow: { fr: "Réalisations", en: "Selected work" },

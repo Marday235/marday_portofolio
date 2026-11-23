@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #07070d;
-  --color-surface: #10101a;
-  --color-surface-2: #171724;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-fg: #ececf1;
-  --color-muted: #9a9ab0;
+  /* Indigo des tissus teints du Sahel, texte couleur sable */
+  --color-ink: #141b3d;
+  --color-surface: #1d2652;
+  --color-surface-2: #252f63;
+  --color-line: rgb(234 223 200 / 0.12);
+  --color-fg: #eadfc8;
+  --color-muted: #a9a7c2;
 
-  /* Drapeau du Tchad, ajusté pour fond sombre */
-  --color-td-blue: #2f6bff;
+  /* Drapeau du Tchad */
+  --color-td-blue: #2f5bff;
   --color-td-yellow: #fecb00;
-  --color-td-red: #e5304a;
+  --color-td-red: #d7263d;
 }
 
 @layer base {
@@ -27,7 +28,8 @@
     @apply bg-ink text-fg font-sans antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight;
+    @apply font-display;
+    letter-spacing: -0.02em;
   }
   ::selection {
     background: var(--color-td-yellow);
@@ -44,10 +46,26 @@
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
   .card {
-    @apply rounded-2xl border border-line bg-surface/80 backdrop-blur-sm;
+    @apply rounded-lg border border-line bg-surface/70;
   }
   .eyebrow {
-    @apply font-display text-sm font-semibold uppercase tracking-[0.2em] text-td-yellow;
+    @apply text-sm font-medium text-td-yellow;
+  }
+  /* Lien texte souligné, couleur sable */
+  .text-link {
+    @apply underline decoration-fg/30 decoration-1 underline-offset-[0.3em] transition-colors hover:text-td-yellow hover:decoration-td-yellow;
+  }
+  /* Colonne tricolore : trois traits fins bleu, jaune, rouge */
+  .tricolor {
+    background: linear-gradient(
+      90deg,
+      var(--color-td-blue) 0 2px,
+      transparent 2px 4px,
+      var(--color-td-yellow) 4px 6px,
+      transparent 6px 8px,
+      var(--color-td-red) 8px 10px
+    );
+    width: 10px;
   }
   .flag-bar {
     background: linear-gradient(
@@ -105,6 +123,18 @@
 }
 @keyframes float {
   50% { transform: translateY(-6px); }
+}
+/* Le seul moment animé du site : la colonne tricolore se trace au chargement */
+@keyframes spine-draw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.spine-draw {
+  transform-origin: top;
+  animation: spine-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spine-draw { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

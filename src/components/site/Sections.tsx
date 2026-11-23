@@ -1,10 +1,5 @@
 import { Link } from "react-router";
-import { ArrowRight, ArrowUpRight, BadgeCheck, Briefcase, GraduationCap, Quote } from "lucide-react";
-import { FaGithub } from "react-icons/fa6";
-import { motion, useReducedMotion } from "motion/react";
-import DotGrid from "@/components/fx/DotGrid";
-import CountUp from "@/components/fx/CountUp";
-import Reveal from "@/components/fx/Reveal";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Img } from "@/components/ui/img";
 import ProjectCover from "./ProjectCover";
@@ -14,110 +9,65 @@ import { skillIcon } from "@/lib/skillIcons";
 import type { HomeData, PublicProject, Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function SectionHeading({ eyebrow, title, id }: { eyebrow: string; title: string; id?: string }) {
+export function SectionHeading({ title, id }: { title: string; id?: string }) {
   return (
-    <Reveal className="mb-10 sm:mb-14">
-      <p className="eyebrow" id={id}>
-        {eyebrow}
-      </p>
-      <h2 className="mt-3 max-w-2xl text-3xl font-bold text-balance sm:text-4xl">{title}</h2>
-    </Reveal>
+    <h2 id={id} className="mb-12 max-w-3xl text-[clamp(1.85rem,4.4vw,3rem)] font-semibold leading-[1.08] text-balance sm:mb-16">
+      {title}
+    </h2>
   );
 }
 
-/* ───────────── Hero ───────────── */
+/* ───────────── Présentation ───────────── */
 
 export function AvailabilityBadge({ available }: { available: boolean }) {
   const { t } = useLang();
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium",
-        available ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300" : "border-white/10 bg-white/5 text-muted",
-      )}
-    >
-      <span className="relative flex size-2">
-        {available && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
-        <span className={cn("relative inline-flex size-2 rounded-full", available ? "bg-emerald-400" : "bg-muted")} />
-      </span>
+    <p className="inline-flex items-center gap-2.5 text-sm text-muted">
+      <span className={cn("size-2 rounded-full", available ? "bg-td-yellow" : "bg-td-red")} aria-hidden="true" />
       {available ? t("available") : t("busy")}
-    </span>
+    </p>
   );
 }
 
 export function Hero({ settings }: { settings?: Settings }) {
   const { t, L } = useLang();
-  const reduce = useReducedMotion();
-  const fade = (delay: number) =>
-    reduce
-      ? {}
-      : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } };
-
   return (
-    <section className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
-      <div className="absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]">
-        <DotGrid />
-      </div>
-      <div className="absolute -top-40 left-1/2 -z-10 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-td-blue/10 blur-[120px]" />
-
-      <div className="container-x grid items-center gap-12 lg:grid-cols-[1.25fr_1fr]">
-        <div className="order-2 text-center lg:order-1 lg:text-left">
-          <motion.div {...fade(0)}>
-            <AvailabilityBadge available={settings?.available ?? true} />
-          </motion.div>
-          <motion.p {...fade(0.1)} className="mt-6 text-lg text-muted">
-            {t("hello")} 👋
-          </motion.p>
-          <motion.h1 {...fade(0.18)} className="mt-2 text-4xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
-            <span className="shiny">Abdoulaye Wardougou</span>
-            <BadgeCheck className="ml-2 inline size-7 -translate-y-1 text-td-blue sm:size-9" aria-hidden />
-          </motion.h1>
-          <motion.p {...fade(0.26)} className="mt-4 font-display text-xl font-medium sm:text-2xl">
-            {t("role")} <span className="whitespace-nowrap text-muted">· Marday 235</span>
-          </motion.p>
-          <motion.p {...fade(0.34)} className="mx-auto mt-5 max-w-xl text-pretty text-base text-muted sm:text-lg lg:mx-0">
-            {settings ? L(settings.tagline) : " "}
-          </motion.p>
-          <motion.div {...fade(0.42)} className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-            <Button asChild size="lg" className="w-full sm:w-auto">
-              <Link to="/#projets">
-                {t("seeProjects")} <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-              <Link to="/#contact">{t("contactMe")}</Link>
-            </Button>
-          </motion.div>
-          <motion.div {...fade(0.5)} className="mt-8 flex justify-center lg:justify-start">
-            <Socials settings={settings} className="justify-center lg:justify-start" />
-          </motion.div>
-        </div>
-
-        <motion.div
-          {...(reduce ? {} : { initial: { opacity: 0, scale: 0.92 }, animate: { opacity: 1, scale: 1 }, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } })}
-          className="order-1 mx-auto lg:order-2"
-        >
-          <div className="relative size-56 sm:size-72 lg:size-[22rem]">
-            {/* Anneau aux couleurs du drapeau */}
-            <div
-              className="absolute -inset-2 rounded-full opacity-90 blur-[2px] motion-safe:animate-[spin_18s_linear_infinite]"
-              style={{ background: "conic-gradient(from 0deg, #2f6bff, #fecb00, #e5304a, #2f6bff)" }}
-            />
-            <div className="absolute -inset-10 rounded-full bg-td-yellow/10 blur-3xl" />
-            <div className="skeleton absolute inset-0 rounded-full border-4 border-ink" aria-hidden="true" />
+    <section className="pt-28 sm:pt-36">
+      <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+        <figure className="w-32 sm:w-44 lg:order-2 lg:w-[16rem] xl:w-[19rem]">
+          <div className="skeleton relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-md">
             <Img
               src="/marday.webp"
               alt="Abdoulaye Wardougou"
               width={640}
               height={640}
               fetchPriority="high"
-              className="relative size-full rounded-full border-4 border-ink object-cover"
+              className="size-full object-cover"
             />
-            <span className="absolute -right-1 bottom-6 rounded-full border border-white/10 bg-surface/90 px-3 py-1.5 text-sm font-medium shadow-xl backdrop-blur sm:-right-4">
-              📍 Douala 🇹🇩
-            </span>
           </div>
-        </motion.div>
+          <figcaption className="mt-3 hidden text-sm text-muted lg:block">{t("basedIn")}</figcaption>
+        </figure>
+
+        <div className="lg:order-1">
+          <AvailabilityBadge available={settings?.available ?? true} />
+          <h1 className="mt-5 text-[clamp(2.4rem,10vw,5.75rem)] lg:text-[clamp(3.5rem,6.4vw,5.75rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+            Abdoulaye
+            <br />
+            Wardougou
+          </h1>
+          <p className="mt-8 max-w-[36rem] text-lg leading-relaxed text-muted sm:text-xl">
+            <span className="text-fg">{t("heroRole")}</span> {settings ? L(settings.tagline) : ""}
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Button asChild size="lg">
+              <Link to="/#projets">{t("seeProjects")}</Link>
+            </Button>
+            <Link to="/#contact" className="text-link font-medium">
+              {t("contactMe")}
+            </Link>
+          </div>
+          <Socials settings={settings} className="mt-10" />
+        </div>
       </div>
     </section>
   );
@@ -129,12 +79,12 @@ export function Stats({ settings }: { settings?: Settings }) {
   const { L } = useLang();
   if (!settings) {
     return (
-      <section className="container-x" aria-hidden="true">
-        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <section className="container-x mt-16 sm:mt-20" aria-hidden="true">
+        <div className="grid max-w-2xl grid-cols-3 gap-6 border-t border-line pt-6">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="card flex flex-col items-center gap-3 px-4 py-6 sm:py-8">
-              <div className="skeleton h-9 w-16 rounded-lg sm:h-12 sm:w-24" />
-              <div className="skeleton h-3 w-20 rounded-full sm:w-28" />
+            <div key={i} className="space-y-3">
+              <div className="skeleton h-8 w-14 rounded-md" />
+              <div className="skeleton h-3 w-20 rounded-full" />
             </div>
           ))}
         </div>
@@ -143,158 +93,129 @@ export function Stats({ settings }: { settings?: Settings }) {
   }
   if (settings.stats.length === 0) return null;
   return (
-    <section className="container-x">
-      <div className={cn("grid gap-3 sm:gap-4", settings.stats.length >= 3 ? "grid-cols-3" : "grid-cols-2")}>
+    <section className="container-x mt-16 sm:mt-20">
+      <dl className="grid max-w-2xl grid-cols-3 gap-6 border-t border-line pt-6">
         {settings.stats.map((s, i) => (
-          <Reveal key={i} delay={i * 0.08} className="h-full">
-            <div className="card h-full px-4 py-6 text-center sm:py-8">
-              <p className="font-display text-3xl font-bold sm:text-5xl">
-                <CountUp to={s.value} />
-                <span className="text-td-yellow">{s.suffix}</span>
-              </p>
-              <p className="mt-2 text-xs text-muted sm:text-sm">{L(s.label)}</p>
-            </div>
-          </Reveal>
+          <div key={i} className="flex flex-col-reverse gap-1">
+            <dt className="text-sm text-muted">{L(s.label)}</dt>
+            <dd className="font-display text-2xl font-semibold sm:text-3xl">
+              {s.value}
+              {s.suffix}
+            </dd>
+          </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }
 
 /* ───────────── Projets ───────────── */
 
-function TechList({ techs, className }: { techs: string[]; className?: string }) {
-  return (
-    <ul className={cn("flex flex-wrap gap-1.5", className)}>
-      {techs.map((tech) => (
-        <li key={tech} className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs text-fg/80">
-          {tech}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function FeaturedProject({ p, index }: { p: PublicProject; index: number }) {
+function FeaturedProject({ p }: { p: PublicProject }) {
   const { t, L } = useLang();
-  const flip = index % 2 === 1;
   return (
-    <Reveal>
-      <article className="group card grid overflow-hidden lg:grid-cols-2">
-        <Link to={`/projets/${p.slug}`} className={cn("block aspect-[16/10] lg:aspect-auto lg:min-h-[340px]", flip && "lg:order-2")} tabIndex={-1}>
-          <ProjectCover image={p.images[0]} title={L(p.title)} slug={p.slug} className="h-full w-full" />
-        </Link>
-        <div className="flex flex-col justify-center p-6 sm:p-10">
-          <p className="text-sm text-muted">{p.year}</p>
-          <h3 className="mt-2 text-2xl font-bold sm:text-3xl">
-            <Link to={`/projets/${p.slug}`} className="hover:text-td-yellow">
+    <article className="group">
+      <Link to={`/projets/${p.slug}`} tabIndex={-1} className="block overflow-hidden rounded-lg border border-line">
+        <ProjectCover image={p.images[0]} title={L(p.title)} slug={p.slug} className="aspect-[16/9]" />
+      </Link>
+      <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
+        <div>
+          <h3 className="text-2xl font-semibold leading-tight sm:text-[2rem]">
+            <Link to={`/projets/${p.slug}`} className="transition-colors hover:text-td-yellow">
               {L(p.title)}
             </Link>
           </h3>
-          <p className="mt-3 text-pretty text-muted">{L(p.summary)}</p>
-          <TechList techs={p.techs} className="mt-5" />
-          <div className="mt-7 flex flex-wrap gap-2">
+          <p className="mt-2 text-sm text-muted">{p.year}</p>
+        </div>
+        <div>
+          <p className="max-w-prose text-pretty leading-relaxed text-fg/85 sm:text-lg">{L(p.summary)}</p>
+          {p.techs.length > 0 && <p className="mt-4 text-sm text-muted">{p.techs.join(", ")}</p>}
+          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Button asChild>
-              <Link to={`/projets/${p.slug}`}>
-                {t("viewProject")} <ArrowRight />
-              </Link>
+              <Link to={`/projets/${p.slug}`}>{t("viewProject")}</Link>
             </Button>
             {p.liveUrl && (
-              <Button asChild variant="outline">
-                <a href={p.liveUrl} target="_blank" rel="noreferrer">
-                  {t("live")} <ArrowUpRight />
-                </a>
-              </Button>
+              <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-link inline-flex items-center gap-1 text-sm font-medium">
+                {t("live")} <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
             )}
           </div>
         </div>
-      </article>
-    </Reveal>
+      </div>
+    </article>
   );
 }
 
-function SmallProject({ p, i }: { p: PublicProject; i: number }) {
+function SmallProject({ p }: { p: PublicProject }) {
   const { t, L } = useLang();
   return (
-    <Reveal delay={i * 0.06}>
-      <article className="group card flex h-full flex-col overflow-hidden">
-        <Link to={`/projets/${p.slug}`} tabIndex={-1}>
-          <ProjectCover image={p.images[0]} title={L(p.title)} slug={p.slug} className="aspect-[16/10]" />
+    <article className="group flex flex-col">
+      <Link to={`/projets/${p.slug}`} tabIndex={-1} className="block overflow-hidden rounded-md border border-line">
+        <ProjectCover image={p.images[0]} title={L(p.title)} slug={p.slug} className="aspect-[16/10]" />
+      </Link>
+      <h4 className="mt-5 text-lg font-semibold">
+        <Link to={`/projets/${p.slug}`} className="transition-colors hover:text-td-yellow">
+          {L(p.title)}
         </Link>
-        <div className="flex flex-1 flex-col p-5">
-          <h4 className="text-lg font-semibold">
-            <Link to={`/projets/${p.slug}`} className="hover:text-td-yellow">
-              {L(p.title)}
-            </Link>
-          </h4>
-          <p className="mt-1.5 flex-1 text-sm text-muted">{L(p.summary)}</p>
-          <div className="mt-4 flex gap-2">
-            {p.liveUrl && (
-              <Button asChild size="sm" variant="outline">
-                <a href={p.liveUrl} target="_blank" rel="noreferrer">
-                  {t("live")} <ArrowUpRight />
-                </a>
-              </Button>
-            )}
-            {p.githubUrl && (
-              <Button asChild size="sm" variant="ghost">
-                <a href={p.githubUrl} target="_blank" rel="noreferrer">
-                  <FaGithub /> {t("code")}
-                </a>
-              </Button>
-            )}
-          </div>
+      </h4>
+      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{L(p.summary)}</p>
+      {(p.liveUrl || p.githubUrl) && (
+        <div className="mt-4 flex gap-5 text-sm font-medium">
+          {p.liveUrl && (
+            <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-link">
+              {t("live")}
+            </a>
+          )}
+          {p.githubUrl && (
+            <a href={p.githubUrl} target="_blank" rel="noreferrer" className="text-link">
+              {t("code")}
+            </a>
+          )}
         </div>
-      </article>
-    </Reveal>
+      )}
+    </article>
   );
 }
 
 export function Projects({ data }: { data?: HomeData }) {
   const { t } = useLang();
   return (
-    <section className="container-x pt-24 sm:pt-32">
-      <SectionHeading id="projets" eyebrow={t("projectsEyebrow")} title={t("projectsTitle")} />
+    <section className="container-x pt-28 sm:pt-40">
+      <SectionHeading id="projets" title={t("projectsTitle")} />
       {!data ? (
-        <div className="space-y-6" aria-hidden="true">
+        <div className="space-y-24" aria-hidden="true">
           {[0, 1].map((i) => (
-            <div key={i} className="card grid overflow-hidden lg:grid-cols-2">
-              <div className={cn("skeleton aspect-[16/10] lg:aspect-auto lg:min-h-[340px]", i === 1 && "lg:order-2")} />
-              <div className="flex flex-col justify-center gap-4 p-6 sm:p-10">
-                <div className="skeleton h-3 w-12 rounded-full" />
-                <div className="skeleton h-8 w-3/4 rounded-lg" />
-                <div className="space-y-2.5">
-                  <div className="skeleton h-3 w-full rounded-full" />
-                  <div className="skeleton h-3 w-11/12 rounded-full" />
-                  <div className="skeleton h-3 w-2/3 rounded-full" />
+            <div key={i}>
+              <div className="skeleton aspect-[16/9] rounded-lg" />
+              <div className="mt-7 grid gap-5 lg:grid-cols-[5fr_6fr] lg:gap-14">
+                <div className="space-y-3">
+                  <div className="skeleton h-8 w-3/4 rounded-md" />
+                  <div className="skeleton h-3 w-12 rounded-full" />
                 </div>
-                <div className="flex gap-1.5">
-                  {[14, 20, 16].map((w) => (
-                    <div key={w} className="skeleton h-6 rounded-full" style={{ width: `${w * 4}px` }} />
-                  ))}
+                <div className="space-y-3">
+                  <div className="skeleton h-4 w-full rounded-full" />
+                  <div className="skeleton h-4 w-5/6 rounded-full" />
+                  <div className="skeleton mt-6 h-10 w-36 rounded-md" />
                 </div>
-                <div className="skeleton mt-2 h-11 w-40 rounded-full" />
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="space-y-6">
-          {data.mainProjects.map((p, i) => (
-            <FeaturedProject key={p._id} p={p} index={i} />
+        <div className="space-y-24 sm:space-y-32">
+          {data.mainProjects.map((p) => (
+            <FeaturedProject key={p._id} p={p} />
           ))}
         </div>
       )}
 
       {data && data.otherProjects.length > 0 && (
-        <div className="mt-20">
-          <Reveal className="mb-8">
-            <h3 className="text-2xl font-bold">{t("otherProjects")}</h3>
-            <p className="mt-1 text-muted">{t("otherProjectsSub")}</p>
-          </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {data.otherProjects.map((p, i) => (
-              <SmallProject key={p._id} p={p} i={i} />
+        <div className="mt-28 border-t border-line pt-12 sm:mt-36">
+          <h3 className="text-2xl font-semibold">{t("otherProjects")}</h3>
+          <p className="mt-2 text-muted">{t("otherProjectsSub")}</p>
+          <div className="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {data.otherProjects.map((p) => (
+              <SmallProject key={p._id} p={p} />
             ))}
           </div>
         </div>
@@ -303,63 +224,47 @@ export function Projects({ data }: { data?: HomeData }) {
   );
 }
 
-/* ───────────── Parcours ───────────── */
+/* ───────────── Parcours ─────────────
+ * La liste s'appuie sur la colonne tricolore : sur grand écran, chaque étape
+ * est posée sur la colonne qui longe la page ; ailleurs, sur sa propre colonne. */
+
+const MARKER = "absolute left-[-3px] top-1 size-4 rounded-full border-[3px] border-ink xl:left-[calc(-3rem-8px)]";
 
 export function Journey({ items }: { items?: HomeData["timeline"] }) {
   const { t, L } = useLang();
-  if (!items) {
-    return (
-      <section className="container-x pt-24 sm:pt-32">
-        <SectionHeading id="parcours" eyebrow={t("journeyEyebrow")} title={t("journeyTitle")} />
-        <ol className="relative ml-3 border-l border-white/10 sm:ml-4" aria-hidden="true">
-          {[0, 1].map((i) => (
-            <li key={i} className="relative pb-10 pl-8 last:pb-0 sm:pl-12">
-              <span className="skeleton absolute -left-[17px] top-0 size-8 rounded-full border-4 border-ink" />
-              <div className="card space-y-3 p-5 sm:p-6">
-                <div className="skeleton h-3 w-32 rounded-full" />
-                <div className="skeleton h-6 w-1/2 rounded-lg" />
-                <div className="skeleton h-3 w-5/6 rounded-full" />
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    );
-  }
-  if (items.length === 0) return null;
+  if (items && items.length === 0) return null;
   return (
-    <section className="container-x pt-24 sm:pt-32">
-      <SectionHeading id="parcours" eyebrow={t("journeyEyebrow")} title={t("journeyTitle")} />
-      <ol className="relative ml-3 border-l border-white/10 sm:ml-4">
-        {items.map((item, i) => {
-          const Icon = item.kind === "work" ? Briefcase : GraduationCap;
-          return (
-            <li key={item._id} className="relative pb-10 pl-8 last:pb-0 sm:pl-12">
-              <span
-                className={cn(
-                  "absolute -left-[17px] top-0 grid size-8 place-items-center rounded-full border-4 border-ink",
-                  item.kind === "work" ? "bg-td-blue" : "bg-td-yellow text-ink",
-                )}
-              >
-                <Icon className="size-3.5" />
-              </span>
-              <Reveal delay={i * 0.05}>
-                <div className="card p-5 sm:p-6">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                    <span className="font-medium text-td-yellow">
-                      {item.start} — {item.end || t("present")}
-                    </span>
-                    <span>·</span>
-                    <span>{item.kind === "work" ? t("work") : t("education")}</span>
-                  </div>
-                  <h3 className="mt-2 text-xl font-semibold">{L(item.title)}</h3>
-                  {item.place && <p className="text-sm text-muted">{item.place}</p>}
-                  {L(item.description) && <p className="mt-3 text-pretty text-fg/80">{L(item.description)}</p>}
+    <section className="container-x pt-28 sm:pt-40">
+      <SectionHeading id="parcours" title={t("journeyTitle")} />
+      <ol className="relative" aria-busy={!items}>
+        <span className="tricolor absolute bottom-1 left-0 top-1 xl:hidden" aria-hidden="true" />
+        {!items
+          ? [0, 1].map((i) => (
+              <li key={i} className="relative grid gap-3 pb-14 pl-10 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-10 xl:pl-0" aria-hidden="true">
+                <span className={cn(MARKER, "skeleton")} />
+                <div className="skeleton h-4 w-28 rounded-full" />
+                <div className="space-y-3">
+                  <div className="skeleton h-6 w-2/3 rounded-md" />
+                  <div className="skeleton h-3 w-5/6 rounded-full" />
                 </div>
-              </Reveal>
-            </li>
-          );
-        })}
+              </li>
+            ))
+          : items.map((item) => (
+              <li key={item._id} className="relative grid gap-3 pb-14 pl-10 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-10 xl:pl-0">
+                <span className={cn(MARKER, item.kind === "work" ? "bg-td-yellow" : "bg-td-blue")} aria-hidden="true" />
+                <div>
+                  <p className="font-display text-sm font-medium">
+                    {item.start} – {item.end || t("present")}
+                  </p>
+                  <p className="mt-1 text-sm text-muted">{item.kind === "work" ? t("work") : t("education")}</p>
+                </div>
+                <div className="max-w-prose">
+                  <h3 className="text-xl font-semibold leading-snug">{L(item.title)}</h3>
+                  {item.place && <p className="mt-1 text-muted">{item.place}</p>}
+                  {L(item.description) && <p className="mt-3 text-pretty leading-relaxed text-fg/80">{L(item.description)}</p>}
+                </div>
+              </li>
+            ))}
       </ol>
     </section>
   );
@@ -367,60 +272,47 @@ export function Journey({ items }: { items?: HomeData["timeline"] }) {
 
 /* ───────────── Compétences ───────────── */
 
+const CATEGORY_BAR = { front: "bg-td-blue", back: "bg-td-yellow", tools: "bg-td-red" } as const;
+
 export function Skills({ items }: { items?: HomeData["skills"] }) {
   const { t } = useLang();
-  if (!items) {
-    return (
-      <section className="container-x pt-24 sm:pt-32">
-        <SectionHeading id="competences" eyebrow={t("skillsEyebrow")} title={t("skillsTitle")} />
-        <div className="grid gap-5 md:grid-cols-3" aria-hidden="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="card space-y-4 p-6">
-              <div className="skeleton h-5 w-28 rounded-lg" />
-              <div className="flex flex-wrap gap-2">
-                {[18, 24, 14, 20, 16].map((w, k) => (
-                  <div key={k} className="skeleton h-9 rounded-xl" style={{ width: `${w * 4}px` }} />
+  if (items && items.length === 0) return null;
+  const groups = items
+    ? (["front", "back", "tools"] as const)
+        .map((cat) => ({ cat, list: items.filter((s) => s.category === cat) }))
+        .filter((g) => g.list.length > 0)
+    : null;
+  return (
+    <section className="container-x pt-28 sm:pt-40">
+      <SectionHeading id="competences" title={t("skillsTitle")} />
+      <div className="grid gap-12 md:grid-cols-3 md:gap-10">
+        {!groups
+          ? [0, 1, 2].map((i) => (
+              <div key={i} className="space-y-4" aria-hidden="true">
+                <div className="skeleton h-1 w-8 rounded-full" />
+                <div className="skeleton h-5 w-28 rounded-md" />
+                {[0, 1, 2, 3].map((k) => (
+                  <div key={k} className="skeleton h-4 w-2/3 rounded-full" />
                 ))}
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-    );
-  }
-  if (items.length === 0) return null;
-  const groups = (["front", "back", "tools"] as const)
-    .map((cat) => ({ cat, list: items.filter((s) => s.category === cat) }))
-    .filter((g) => g.list.length > 0);
-  const accent = { front: "bg-td-blue", back: "bg-td-yellow", tools: "bg-td-red" };
-  return (
-    <section className="container-x pt-24 sm:pt-32">
-      <SectionHeading id="competences" eyebrow={t("skillsEyebrow")} title={t("skillsTitle")} />
-      <div className="grid gap-5 md:grid-cols-3">
-        {groups.map(({ cat, list }, gi) => (
-          <Reveal key={cat} delay={gi * 0.08}>
-            <div className="card h-full p-6">
-              <div className="flex items-center gap-3">
-                <span className={cn("h-5 w-1.5 rounded-full", accent[cat])} />
-                <h3 className="text-lg font-semibold">{t(cat)}</h3>
+            ))
+          : groups.map(({ cat, list }) => (
+              <div key={cat}>
+                <span className={cn("block h-1 w-8 rounded-full", CATEGORY_BAR[cat])} aria-hidden="true" />
+                <h3 className="mt-4 text-lg font-semibold">{t(cat)}</h3>
+                <ul className="mt-4">
+                  {list.map((s) => {
+                    const { icon: Icon, color } = skillIcon(s.icon);
+                    return (
+                      <li key={s._id} className="flex items-center gap-3 border-b border-line py-3 text-[0.95rem]">
+                        <Icon className="size-4 shrink-0" style={{ color }} aria-hidden="true" />
+                        {s.name}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-              <ul className="mt-5 grid grid-cols-2 gap-2">
-                {list.map((s) => {
-                  const { icon: Icon, color } = skillIcon(s.icon);
-                  return (
-                    <li
-                      key={s._id}
-                      className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-sm transition-colors hover:border-white/15 hover:bg-white/[0.05]"
-                    >
-                      <Icon className="size-4 shrink-0" style={{ color }} />
-                      <span className="truncate">{s.name}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </Reveal>
-        ))}
+            ))}
       </div>
     </section>
   );
@@ -432,20 +324,17 @@ export function Testimonials({ items }: { items?: HomeData["testimonials"] }) {
   const { t, L } = useLang();
   if (!items || items.length === 0) return null;
   return (
-    <section className="container-x pt-24 sm:pt-32">
-      <SectionHeading eyebrow={t("testimonialsEyebrow")} title={t("testimonialsTitle")} />
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((tm, i) => (
-          <Reveal key={tm._id} delay={i * 0.06}>
-            <figure className="card flex h-full flex-col p-6">
-              <Quote className="size-6 text-td-yellow" />
-              <blockquote className="mt-4 flex-1 text-pretty text-fg/90">« {L(tm.quote)} »</blockquote>
-              <figcaption className="mt-5 border-t border-line pt-4">
-                <p className="font-semibold">{tm.name}</p>
-                {tm.role && <p className="text-sm text-muted">{tm.role}</p>}
-              </figcaption>
-            </figure>
-          </Reveal>
+    <section className="container-x pt-28 sm:pt-40">
+      <SectionHeading title={t("testimonialsTitle")} />
+      <div className="grid gap-x-12 gap-y-14 md:grid-cols-2">
+        {items.map((tm) => (
+          <figure key={tm._id} className="border-t border-line pt-7">
+            <blockquote className="text-pretty text-lg leading-relaxed sm:text-xl">« {L(tm.quote)} »</blockquote>
+            <figcaption className="mt-6">
+              <p className="font-semibold">{tm.name}</p>
+              {tm.role && <p className="text-sm text-muted">{tm.role}</p>}
+            </figcaption>
+          </figure>
         ))}
       </div>
     </section>
