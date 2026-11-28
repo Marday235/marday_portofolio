@@ -101,13 +101,13 @@ export default function ProjectPage() {
         {hasBody && <div className="space-y-10">
           {problem && (
             <Reveal>
-              <h2 className="text-2xl font-semibold">{t("problem")}</h2>
+              <h2 className="text-2xl font-medium">{t("problem")}</h2>
               <p className="mt-3 whitespace-pre-line text-pretty leading-relaxed text-fg/85 sm:text-lg">{problem}</p>
             </Reveal>
           )}
           {solution && (
             <Reveal>
-              <h2 className="text-2xl font-semibold">{t("solution")}</h2>
+              <h2 className="text-2xl font-medium">{t("solution")}</h2>
               <p className="mt-3 whitespace-pre-line text-pretty leading-relaxed text-fg/85 sm:text-lg">{solution}</p>
             </Reveal>
           )}
@@ -138,7 +138,7 @@ export default function ProjectPage() {
           <Link to={`/projets/${next.slug}`} className="group flex items-center justify-between border-y border-line py-8 transition-colors">
             <div>
               <p className="text-sm text-muted">{t("nextProject")}</p>
-              <p className="mt-2 font-display text-2xl font-semibold transition-colors group-hover:text-td-yellow sm:text-3xl">{L(next.title)}</p>
+              <p className="mt-2 font-display text-2xl font-medium transition-colors group-hover:text-td-yellow sm:text-3xl">{L(next.title)}</p>
             </div>
             <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
           </Link>

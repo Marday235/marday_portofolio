@@ -14,7 +14,7 @@ export default function Footer({ settings }: { settings?: Settings }) {
           <p className="text-sm text-muted">
             © {new Date().getFullYear()} Abdoulaye Wardougou, Marday 235. {t("rights")}
           </p>
-          <p className="text-xs text-muted/70">{t("madeIn")} 🇹🇩</p>
+          <p className="text-xs text-muted">{t("madeIn")}</p>
         </div>
         <Socials settings={settings} variant="compact" />
       </div>

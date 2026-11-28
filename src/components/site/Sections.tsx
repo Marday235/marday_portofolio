@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export function SectionHeading({ title, id }: { title: string; id?: string }) {
   return (
-    <h2 id={id} className="mb-12 max-w-3xl text-[clamp(1.85rem,4.4vw,3rem)] font-semibold leading-[1.08] text-balance sm:mb-16">
+    <h2 id={id} className="mb-12 max-w-3xl text-[clamp(1.85rem,4.4vw,3rem)] font-medium leading-[1.08] text-balance sm:mb-16">
       {title}
     </h2>
   );
@@ -91,7 +91,7 @@ export function Stats({ settings }: { settings?: Settings }) {
         {settings.stats.map((s, i) => (
           <div key={i} className="flex flex-col-reverse gap-1">
             <dt className="text-sm text-muted">{L(s.label)}</dt>
-            <dd className="font-display text-2xl font-semibold sm:text-3xl">
+            <dd className="font-display text-2xl font-medium sm:text-3xl">
               {s.value}
               {s.suffix}
             </dd>
@@ -113,7 +113,7 @@ function FeaturedProject({ p }: { p: PublicProject }) {
       </Link>
       <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
         <div>
-          <h3 className="text-2xl font-semibold leading-tight sm:text-[2rem]">
+          <h3 className="text-2xl font-medium leading-tight sm:text-[2rem]">
             <Link to={`/projets/${p.slug}`} className="transition-colors hover:text-td-yellow">
               {L(p.title)}
             </Link>
@@ -144,7 +144,7 @@ function SmallProject({ p }: { p: PublicProject }) {
   const { t, L } = useLang();
   return (
     <article className="flex flex-col border-t border-line pt-6">
-      <h4 className="text-lg font-semibold">{L(p.title)}</h4>
+      <h4 className="text-lg font-medium">{L(p.title)}</h4>
       <p className="mt-2 flex-1 leading-relaxed text-fg/80">{L(p.summary)}</p>
       {p.techs.length > 0 && <p className="mt-3 text-sm text-muted">{p.techs.join(", ")}</p>}
       {(p.liveUrl || p.githubUrl) && (
@@ -199,7 +199,7 @@ export function Projects({ data }: { data?: HomeData }) {
 
       {data && data.otherProjects.length > 0 && (
         <div className="mt-28 border-t border-line pt-12 sm:mt-36">
-          <h3 className="text-2xl font-semibold">{t("otherProjects")}</h3>
+          <h3 className="text-2xl font-medium">{t("otherProjects")}</h3>
           <p className="mt-2 text-muted">{t("otherProjectsSub")}</p>
           <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {data.otherProjects.map((p) => (
@@ -239,15 +239,15 @@ export function Journey({ items }: { items?: HomeData["timeline"] }) {
             ))
           : items.map((item) => (
               <li key={item._id} className="relative grid gap-3 pb-14 pl-10 last:pb-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-10 xl:pl-0">
-                <span className={cn(MARKER, item.kind === "work" ? "bg-td-yellow" : "bg-td-blue")} aria-hidden="true" />
+                <span className={cn(MARKER, "bg-fg")} aria-hidden="true" />
                 <div>
                   <p className="font-display text-sm font-medium">
                     {item.start} – {item.end || t("present")}
                   </p>
-                  <p className="mt-1 text-sm text-muted">{item.kind === "work" ? t("work") : t("education")}</p>
+                  {item.kind === "education" && <p className="mt-1 text-sm text-muted">{t("education")}</p>}
                 </div>
                 <div className="max-w-prose">
-                  <h3 className="text-xl font-semibold leading-snug">{L(item.title)}</h3>
+                  <h3 className="text-xl font-medium leading-snug">{L(item.title)}</h3>
                   {item.place && <p className="mt-1 text-muted">{item.place}</p>}
                   {L(item.description) && <p className="mt-3 text-pretty leading-relaxed text-fg/80">{L(item.description)}</p>}
                 </div>
@@ -290,7 +290,7 @@ export function Testimonials({ items }: { items?: HomeData["testimonials"] }) {
           <figure key={tm._id} className="border-t border-line pt-7">
             <blockquote className="text-pretty text-lg leading-relaxed sm:text-xl">« {L(tm.quote)} »</blockquote>
             <figcaption className="mt-6">
-              <p className="font-semibold">{tm.name}</p>
+              <p className="font-medium">{tm.name}</p>
               {tm.role && <p className="text-sm text-muted">{tm.role}</p>}
             </figcaption>
           </figure>

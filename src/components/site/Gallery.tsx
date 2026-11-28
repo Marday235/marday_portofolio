@@ -8,149 +8,96 @@ import { Img } from "@/components/ui/img";
 
 type Photo = HomeData["gallery"][number];
 
-/* Formats variés pour un rythme dynamique dans les bandes */
-const SHAPES = [
-  "w-[200px] h-[260px] sm:w-[260px] sm:h-[340px]",
-  "w-[280px] h-[260px] sm:w-[400px] sm:h-[340px]",
-  "w-[200px] h-[260px] sm:w-[240px] sm:h-[340px]",
-  "w-[240px] h-[260px] sm:w-[320px] sm:h-[340px]",
-];
-
-/** Vignette légère (480 px) pour les photos de départ ; la photo entière ne sert qu'à l'agrandissement. */
-function thumb(url: string) {
-  return url.startsWith("/galerie/") ? url.replace("/galerie/", "/galerie/thumb/") : url;
-}
-
-function Tile({
-  p,
-  i,
-  caption,
-  onOpen,
-  shape,
-  hidden,
-}: {
-  p: Photo;
-  i: number;
-  caption: string;
-  onOpen: (i: number) => void;
-  shape: string;
-  hidden?: boolean;
-}) {
-  return (
-    <button
-      onClick={() => onOpen(i)}
-      tabIndex={hidden ? -1 : 0}
-      className={cn(
-        "skeleton relative block overflow-hidden rounded-lg ring-1 ring-fg/10 transition-shadow duration-300 hover:ring-2 hover:ring-td-yellow cursor-zoom-in",
-        shape,
-      )}
-    >
-      <Img
-        src={thumb(p.url)}
-        alt={caption || "Photo"}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className="absolute inset-0 size-full object-cover"
-      />
-      {caption && <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent" />}
-      {caption && <span className="absolute inset-x-4 bottom-3.5 text-left text-xs font-medium text-fg sm:text-sm">{caption}</span>}
-    </button>
-  );
-}
-
+/**
+ * Galerie « carnet » : une grande photo, et la liste des légendes à côté.
+ * On choisit une légende, la photo change. Sur téléphone, des flèches sous la photo.
+ */
 export default function Gallery({ photos }: { photos?: Photo[] }) {
   const { t, L } = useLang();
+  const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   if (!photos) {
     return (
-      <section className="relative overflow-hidden pt-28 sm:pt-40" aria-hidden="true">
-        <div className="container-x">
-          <div className="skeleton h-10 w-2/3 rounded-md sm:h-12" />
-        </div>
-        <div className="mt-12 flex gap-4 pl-5 sm:pl-8">
-          {[0, 1, 2, 3, 0, 1].map((s, k) => (
-            <div key={k} className={cn("skeleton shrink-0 rounded-lg", SHAPES[s])} />
-          ))}
+      <section className="container-x pt-28 sm:pt-40" aria-hidden="true">
+        <div className="skeleton mb-12 h-10 w-2/3 rounded-md sm:mb-16 sm:h-12" />
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14">
+          <div className="skeleton aspect-[4/5] rounded-lg" />
+          <div className="hidden space-y-6 lg:block">
+            {[0, 1, 2, 3, 4, 5].map((k) => (
+              <div key={k} className="skeleton h-4 w-3/4 rounded-full" />
+            ))}
+          </div>
         </div>
       </section>
     );
   }
   if (photos.length === 0) return null;
-
-  // Deux bandes qui partent en sens inverse ; chaque bande est doublée pour une boucle sans couture
-  const half = Math.ceil(photos.length / 2);
-  const rowA = photos.map((p, i) => ({ p, i }));
-  const rowB = [...photos.slice(half), ...photos.slice(0, half)].map((p) => ({ p, i: photos.indexOf(p) }));
-  // Assez de photos pour remplir un grand écran
-  const fill = <T,>(arr: T[]) => (arr.length >= 6 ? arr : [...arr, ...arr, ...arr]).slice(0, Math.max(arr.length, 6));
+  const n = photos.length;
+  const index = Math.min(current, n - 1);
+  const photo = photos[index];
+  const caption = L(photo.caption);
+  const go = (d: number) => setCurrent((index + d + n) % n);
 
   return (
-    <section className="relative pt-28 sm:pt-40" aria-labelledby="galerie">
-      <div className="container-x flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <h2 id="galerie" className="max-w-3xl text-[clamp(1.85rem,4.4vw,3rem)] font-semibold leading-[1.08] text-balance">
-          {t("galleryTitle")}
-        </h2>
-        <button onClick={() => setOpen(0)} className="text-link shrink-0 self-start text-sm font-medium sm:self-auto cursor-pointer">
-          {t("seeAll")} ({photos.length})
+    <section className="container-x pt-28 sm:pt-40" aria-labelledby="galerie">
+      <h2 id="galerie" className="mb-12 max-w-3xl text-[clamp(1.85rem,4.4vw,3rem)] font-medium leading-[1.08] text-balance sm:mb-16">
+        {t("galleryTitle")}
+      </h2>
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start lg:gap-14">
+        <button
+          onClick={() => setOpen(index)}
+          className="skeleton relative block aspect-[4/5] w-full overflow-hidden rounded-lg ring-1 ring-fg/10 transition-shadow duration-200 hover:ring-fg/40 cursor-zoom-in"
+          aria-label={caption || "Photo"}
+        >
+          <Img key={photo._id} src={photo.url} alt={caption || "Photo"} decoding="async" className="absolute inset-0 size-full object-cover" />
         </button>
-      </div>
 
-      {/* Téléphone : une seule bande que l'on fait glisser au doigt, sans animation */}
-      <ul className="mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:hidden">
-        {photos.map((p, i) => (
-          <li key={p._id} className="shrink-0 snap-start">
-            <Tile p={p} i={i} caption={L(p.caption)} onOpen={setOpen} shape="w-[70vw] max-w-[280px] aspect-[3/4]" />
-          </li>
-        ))}
-      </ul>
+        {/* Téléphone et tablette : légende + flèches */}
+        <div className="flex items-center justify-between gap-4 lg:hidden">
+          <p className="min-w-0 text-fg">
+            {caption}
+            <span className="ml-2 text-sm tabular-nums text-muted">
+              {index + 1}/{n}
+            </span>
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button onClick={() => go(-1)} aria-label={t("prev")} className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg cursor-pointer">
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+            <button onClick={() => go(1)} aria-label={t("next")} className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg cursor-pointer">
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
 
-      {/* Grand écran : deux bandes qui défilent */}
-      <div className="relative mt-16 hidden space-y-5 sm:block">
-        <Row items={fill(rowA)} direction="left" speed="55s" onOpen={setOpen} L={L} />
-        <Row items={fill(rowB)} direction="right" speed="48s" onOpen={setOpen} L={L} offset={2} />
+        {/* Grand écran : la liste des légendes, on clique pour changer de photo */}
+        <ol className="hidden border-t border-line lg:block">
+          {photos.map((p, i) => {
+            const active = i === index;
+            return (
+              <li key={p._id} className="border-b border-line">
+                <button
+                  onClick={() => setCurrent(i)}
+                  aria-current={active || undefined}
+                  className={cn(
+                    "group flex w-full items-center gap-4 py-4 text-left transition-colors cursor-pointer",
+                    active ? "text-fg" : "text-muted hover:text-fg",
+                  )}
+                >
+                  <span className={cn("h-px w-8 shrink-0 origin-left transition-[transform,background-color] duration-300", active ? "scale-x-100 bg-td-yellow" : "scale-x-[0.375] bg-fg/30 group-hover:bg-fg/60")} aria-hidden="true" />
+                  <span className="text-lg leading-snug">{L(p.caption) || "Photo"}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
       <AnimatePresence>
         {open !== null && <Lightbox photos={photos} start={open} onClose={() => setOpen(null)} />}
       </AnimatePresence>
     </section>
-  );
-}
-
-function Row({
-  items,
-  direction,
-  speed,
-  onOpen,
-  L,
-  offset = 0,
-}: {
-  items: { p: Photo; i: number }[];
-  direction: "left" | "right";
-  speed: string;
-  onOpen: (i: number) => void;
-  L: ReturnType<typeof useLang>["L"];
-  offset?: number;
-}) {
-  const loop = [...items, ...items];
-  return (
-    <div className="marquee marquee-mask overflow-hidden">
-      <ul
-        className={cn("marquee-track gap-4 sm:gap-5", direction === "left" ? "marquee-left" : "marquee-right")}
-        style={{ ["--marquee-speed" as string]: speed }}
-      >
-        {loop.map(({ p, i }, k) => {
-          const caption = L(p.caption);
-          const dup = k >= items.length;
-          return (
-            <li key={k} className="shrink-0" aria-hidden={dup || undefined}>
-              <Tile p={p} i={i} caption={caption} onOpen={onOpen} shape={SHAPES[(k + offset) % SHAPES.length]} hidden={dup} />
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }
 
@@ -246,7 +193,7 @@ function Lightbox({ photos, start, onClose }: { photos: Photo[]; start: number; 
             key={p._id}
             onClick={() => setState([i, i > index ? 1 : -1])}
             className={cn(
-              "h-14 w-11 shrink-0 overflow-hidden rounded-lg border-2 transition-all cursor-pointer",
+              "h-14 w-11 shrink-0 overflow-hidden rounded-lg border-2 transition-[opacity,border-color] cursor-pointer",
               i === index ? "border-td-yellow opacity-100" : "border-transparent opacity-40 hover:opacity-80",
             )}
             aria-label={`${i + 1}`}

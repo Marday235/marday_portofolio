@@ -73,7 +73,7 @@ export default function ProjectCover({
           alt={title}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-top group-hover:scale-[1.03]"
+          className="h-full w-full object-cover object-top"
         />
       </div>
     );
@@ -86,7 +86,7 @@ export default function ProjectCover({
       style={{ backgroundImage: `radial-gradient(90% 120% at 100% 0%, ${color}33, transparent 60%)` }}
     >
       <span className="absolute right-[6%] top-[8%] h-1 w-12 rounded-full" style={{ background: color }} aria-hidden="true" />
-      <p className="font-display text-[clamp(1.6rem,5vw,3.25rem)] font-semibold leading-none tracking-[-0.03em] text-fg">{short}</p>
+      <p className="font-display text-[clamp(1.6rem,5vw,3.25rem)] font-medium leading-none tracking-[-0.03em] text-fg">{short}</p>
     </div>
   );
 }

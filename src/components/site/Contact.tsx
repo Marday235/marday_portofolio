@@ -62,7 +62,7 @@ export default function Contact({ settings }: { settings?: Settings }) {
   return (
     <section className="pt-28 pb-8 sm:pt-40" aria-labelledby="contact">
       <div className="container-x flex flex-col items-start">
-        <h2 id="contact" className="max-w-4xl text-[clamp(2.4rem,8vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.04em]">
+        <h2 id="contact" className="max-w-4xl text-[clamp(2.4rem,8vw,5.5rem)] font-medium leading-[0.98] tracking-[-0.04em]">
           {t("contactBig1")} {t("contactBig2")}
         </h2>
         <p className="mt-6 max-w-xl text-lg text-muted">{t("replyFast")}</p>

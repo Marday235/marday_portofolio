@@ -11,7 +11,7 @@ const dict = {
   navContact: { fr: "Contact", en: "Contact" },
   navGallery: { fr: "Galerie", en: "Gallery" },
   galleryEyebrow: { fr: "Mon univers", en: "Behind the code" },
-  galleryTitle: { fr: "Moments, aventures & coulisses.", en: "Moments, adventures & behind-the-scenes." },
+  galleryTitle: { fr: "Moments, aventures et coulisses", en: "Moments, adventures and behind the scenes" },
   seeAll: { fr: "Tout voir", en: "View all" },
   close: { fr: "Fermer", en: "Close" },
   prev: { fr: "Précédente", en: "Previous" },
@@ -51,13 +51,13 @@ const dict = {
   testimonialsEyebrow: { fr: "Témoignages", en: "Testimonials" },
   testimonialsTitle: { fr: "Ils m'ont fait confiance", en: "What people say" },
   contactBig1: { fr: "Partenariats", en: "Partnerships" },
-  contactBig2: { fr: "et presse.", en: "& press." },
+  contactBig2: { fr: "et presse", en: "& press" },
   replyFast: {
     fr: "Un partenariat, une interview ou une question sur Marday et Reelix ? Écrivez-moi, je réponds en moins de 24 h.",
     en: "A partnership, an interview or a question about Marday and Reelix? Write to me, I reply within 24 hours.",
   },
   writeMessage: { fr: "Écrire un message", en: "Send a message" },
-  copied: { fr: "Copié\u00a0!", en: "Copied!" },
+  copied: { fr: "Copié", en: "Copied" },
   contactEyebrow: { fr: "Contact", en: "Contact" },
   contactTitle: { fr: "Un projet en tête\u00a0? Parlons-en.", en: "Have a project in mind? Let's talk." },
   contactSub: {
@@ -90,7 +90,7 @@ const dict = {
   notFound: { fr: "Cette page n'existe pas.", en: "This page doesn't exist." },
   home: { fr: "Retour à l'accueil", en: "Back home" },
   rights: { fr: "Tous droits réservés.", en: "All rights reserved." },
-  madeIn: { fr: "Fait avec ❤️ à Douala", en: "Made with ❤️ in Douala" },
+  madeIn: { fr: "Fait à Douala, avec le Tchad au cœur", en: "Made in Douala, with Chad at heart" },
 } satisfies Record<string, Localized>;
 
 export type DictKey = keyof typeof dict;

@@ -27,10 +27,8 @@ export default function Logo() {
   return (
     <Link to="/" className="group flex items-center gap-2.5" aria-label="Accueil — Marday 235">
       <LogoMark />
-      <span className="font-display text-lg font-bold leading-none tracking-tight">
-        Marday<span className="ml-1 text-td-blue">2</span>
-        <span className="text-td-yellow">3</span>
-        <span className="text-td-red">5</span>
+      <span className="font-display text-lg font-semibold leading-none tracking-tight">
+        Marday <span className="text-muted">235</span>
       </span>
     </Link>
   );

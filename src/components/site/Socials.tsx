@@ -2,12 +2,12 @@ import { FaFacebookF, FaGithub, FaLinkedinIn, FaXTwitter } from "react-icons/fa6
 import type { Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** Pastille de marque : fond coloré + icône contrastée. */
+/** Icône de chaque réseau, dans la couleur du texte (pas celle de la marque). */
 const BRANDS = {
-  GitHub: { icon: FaGithub, bg: "#ffffff", fg: "#0d1117", glow: "rgba(255,255,255,0.35)" },
-  LinkedIn: { icon: FaLinkedinIn, bg: "#0A66C2", fg: "#ffffff", glow: "rgba(10,102,194,0.55)" },
-  X: { icon: FaXTwitter, bg: "#ffffff", fg: "#000000", glow: "rgba(255,255,255,0.35)" },
-  Facebook: { icon: FaFacebookF, bg: "#1877F2", fg: "#ffffff", glow: "rgba(24,119,242,0.55)" },
+  GitHub: { icon: FaGithub },
+  LinkedIn: { icon: FaLinkedinIn },
+  X: { icon: FaXTwitter },
+  Facebook: { icon: FaFacebookF },
 } as const;
 
 type Variant = "pills" | "compact";
@@ -33,7 +33,7 @@ export default function Socials({
 
   if (variant === "compact") {
     return (
-      <div className={cn("flex gap-2.5", className)}>
+      <div className={cn("flex gap-2", className)}>
         {items.map(([name, href]) => {
           const b = BRANDS[name];
           return (
@@ -43,12 +43,9 @@ export default function Socials({
               target="_blank"
               rel="noreferrer"
               aria-label={name}
-              className="group relative grid size-10 place-items-center overflow-hidden rounded-md border border-line text-fg/80 transition-colors duration-300 hover:border-transparent"
-              style={{ ["--b" as string]: b.bg, ["--f" as string]: b.fg, ["--g" as string]: b.glow }}
+              className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors duration-200 hover:border-fg/40 hover:text-fg"
             >
-              <span className="absolute inset-0 scale-0 rounded-md bg-[var(--b)] transition-transform duration-300 group-hover:scale-100" />
-              <b.icon className="relative size-[18px] transition-colors duration-300 group-hover:text-[var(--f)]" />
-              
+              <b.icon className="size-4" aria-hidden="true" />
             </a>
           );
         })}

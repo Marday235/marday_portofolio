@@ -61,7 +61,7 @@ export default function Navbar({ settings }: { settings?: Settings }) {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300",
         scrolled || open ? "border-b border-line bg-ink/80 backdrop-blur-xl" : "border-b border-transparent",
       )}
     >
@@ -108,7 +108,7 @@ export default function Navbar({ settings }: { settings?: Settings }) {
             <ul className="container-x flex flex-col gap-1 pt-6">
               {links.map((l, i) => (
                 <motion.li key={l.href} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i }}>
-                  <Link to={l.href} onClick={() => setOpen(false)} className="block border-b border-line py-4 font-display text-2xl font-semibold">
+                  <Link to={l.href} onClick={() => setOpen(false)} className="block border-b border-line py-4 font-display text-2xl font-medium">
                     {l.label}
                   </Link>
                 </motion.li>
