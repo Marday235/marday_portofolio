@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Img } from "@/components/ui/img";
-import { BrowserMockup } from "./ProjectCover";
+import ProjectCover, { BrowserMockup } from "./ProjectCover";
 import Socials from "./Socials";
 import { useLang } from "@/lib/i18n";
 import type { HomeData, PublicProject, Settings } from "@/lib/types";
@@ -18,8 +18,8 @@ export function SectionHeading({ title, id }: { title: string; id?: string }) {
 
 /* ───────────── Présentation ───────────── */
 
-/** Le produit phare de Marday, mis en avant dès l'accueil. */
-const REELIX_URL = "https://reelix.aseestd.com";
+/** Le site du groupe, mis en avant dès l'accueil. */
+const MARDAY_URL = "https://mardaytech.aseestd.com";
 
 export function Hero({ settings }: { settings?: Settings }) {
   const { t, L } = useLang();
@@ -46,13 +46,19 @@ export function Hero({ settings }: { settings?: Settings }) {
             <br />
             Wardougou
           </h1>
-          <p className="mt-7 font-display text-xl font-medium sm:text-2xl">{t("role")}</p>
+          <div className="mt-8 flex items-center gap-4 sm:gap-5">
+            <a href={MARDAY_URL} target="_blank" rel="noreferrer" className="shrink-0 rounded-sm transition-opacity hover:opacity-80">
+              <img src="/marday-group.webp" alt="Marday Technologies Group" width={300} height={110} className="h-9 w-auto sm:h-11" />
+            </a>
+            <span className="h-12 w-px shrink-0 bg-line sm:h-14" aria-hidden="true" />
+            <p className="max-w-[26rem] text-balance font-display text-base font-medium leading-snug sm:text-2xl">{t("role")}</p>
+          </div>
           <p className="mt-2 text-muted">{t("otherRoles")}</p>
           <p className="mt-7 max-w-[36rem] text-lg leading-relaxed text-fg/85 sm:text-xl">{settings ? L(settings.tagline) : ""}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <Button asChild size="lg">
-              <a href={REELIX_URL} target="_blank" rel="noreferrer">
-                {t("discoverReelix")}
+              <a href={MARDAY_URL} target="_blank" rel="noreferrer">
+                {t("discoverMarday")}
               </a>
             </Button>
             <Link to="/#contact" className="text-link font-medium">
@@ -109,7 +115,11 @@ function FeaturedProject({ p }: { p: PublicProject }) {
   return (
     <article className="group">
       <Link to={`/projets/${p.slug}`} tabIndex={-1} className="block">
-        <BrowserMockup image={p.images[0]} title={L(p.title)} slug={p.slug} url={p.liveUrl} />
+        {p.images[0] || p.liveUrl ? (
+          <BrowserMockup image={p.images[0]} title={L(p.title)} slug={p.slug} url={p.liveUrl} />
+        ) : (
+          <ProjectCover title={L(p.title)} slug={p.slug} className="aspect-[16/9] rounded-lg" />
+        )}
       </Link>
       <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
         <div>
@@ -248,7 +258,14 @@ export function Journey({ items }: { items?: HomeData["timeline"] }) {
                 </div>
                 <div className="max-w-prose">
                   <h3 className="text-xl font-medium leading-snug">{L(item.title)}</h3>
-                  {item.place && <p className="mt-1 text-muted">{item.place}</p>}
+                  {item.place && (
+                    <p className="mt-1 flex items-center gap-2.5 text-muted">
+                      {item.place.includes("Marday") && (
+                        <img src="/marday-group.webp" alt="" width={300} height={110} className="h-5 w-auto" aria-hidden="true" />
+                      )}
+                      {item.place}
+                    </p>
+                  )}
                   {L(item.description) && <p className="mt-3 text-pretty leading-relaxed text-fg/80">{L(item.description)}</p>}
                 </div>
               </li>

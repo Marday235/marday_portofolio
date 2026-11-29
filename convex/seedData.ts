@@ -19,8 +19,8 @@ const L = (fr: string, en = "") => ({ fr, en });
 /** Valeurs provisoires : à corriger dans /admin → Réglages. */
 export const DEFAULT_SETTINGS: Infer<typeof settingsV> = {
   tagline: L(
-    "Je construis Marday, un studio qui crée des produits web utiles, à commencer par Reelix.",
-    "I'm building Marday, a studio that makes useful web products, starting with Reelix.",
+    "Je construis Marday Technologies Group, un groupe technologique fondé au Tchad qui transforme les problèmes réels du continent en solutions fiables.",
+    "I'm building Marday Technologies Group, a tech group founded in Chad that turns the continent's real problems into reliable solutions.",
   ),
   available: true,
   stats: [
@@ -61,14 +61,14 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: true,
     category: "main",
     status: "published",
-    order: 1,
+    order: 3,
   },
   {
     slug: "reelix",
     title: L("Reelix — veille d'actualité avec l'IA", "Reelix — AI-powered news digest"),
     summary: L(
-      "Le premier produit de Marday, un veilleur personnel en français : Reelix lit tes sites d'actualité, vérifie si l'info est fiable et prépare chaque matin un brief clair avec des idées à mettre en pratique.",
-      "Marday's first product, a personal news watcher in French: Reelix reads your news sites, checks how reliable each story is and prepares a clear morning brief with ideas to act on.",
+      "Un produit de Marday Technologies Group, un veilleur personnel en français : Reelix lit tes sites d'actualité, vérifie si l'info est fiable et prépare chaque matin un brief clair avec des idées à mettre en pratique.",
+      "A Marday Technologies Group product, a personal news watcher in French: Reelix reads your news sites, checks how reliable each story is and prepares a clear morning brief with ideas to act on.",
     ),
     problem: L(
       "Suivre plusieurs sites d'actualité prend du temps, et il est difficile de savoir quelles infos sont fiables et utiles.",
@@ -89,6 +89,44 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     order: 0,
   },
   {
+    slug: "cargopilot",
+    title: L("CargoPilot — transport routier", "CargoPilot — road freight"),
+    summary: L(
+      "Une entreprise de Marday Technologies Group, en construction : le suivi, la gestion et la sécurisation du transport routier longue distance, d'abord entre Douala et N'Djamena.",
+      "A Marday Technologies Group company, under construction: tracking, managing and securing long-distance road freight, starting between Douala and N'Djamena.",
+    ),
+    problem: L(""),
+    solution: L(""),
+    imageIds: [],
+    staticImages: [],
+    techs: [],
+    year: 2026,
+    featured: true,
+    category: "main",
+    // Masqué pour l'instant : à publier depuis l'admin le moment venu
+    status: "draft",
+    order: 1,
+  },
+  {
+    slug: "marday-academy",
+    title: L("Marday Academy — former les talents", "Marday Academy — training talent"),
+    summary: L(
+      "Une entreprise de Marday Technologies Group, en préparation : des compétences, des projets réels, un portfolio et l'employabilité. Web et mobile, IA et automatisation, cybersécurité, data, cloud, UI/UX, marketing digital et entrepreneuriat.",
+      "A Marday Technologies Group company, in preparation: skills, real projects, a portfolio and employability. Web and mobile, AI and automation, cybersecurity, data, cloud, UI/UX, digital marketing and entrepreneurship.",
+    ),
+    problem: L(""),
+    solution: L(""),
+    imageIds: [],
+    staticImages: [],
+    techs: [],
+    year: 2026,
+    featured: true,
+    category: "main",
+    // Masqué pour l'instant : à publier depuis l'admin le moment venu
+    status: "draft",
+    order: 2,
+  },
+  {
     slug: "game-card",
     title: L("Game-Card"),
     summary: L(
@@ -106,7 +144,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 2,
+    order: 4,
   },
   {
     slug: "tic-tac-toe",
@@ -125,7 +163,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 3,
+    order: 5,
   },
   {
     slug: "pendu",
@@ -144,7 +182,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 4,
+    order: 6,
   },
 ];
 
@@ -176,11 +214,11 @@ export const SEED_TIMELINE: Infer<typeof timelineV>[] = [
   {
     kind: "work",
     title: L("Fondateur et CEO", "Founder & CEO"),
-    place: "Marday, Douala",
+    place: "Marday Technologies Group, N'Djamena",
     start: "2026",
     description: L(
-      "Je dirige Marday, un studio qui crée des produits web utiles. Premier produit lancé : Reelix, un veilleur d'actualité en français.",
-      "I run Marday, a studio that makes useful web products. First product launched: Reelix, a French-language news watcher.",
+      "Je dirige la stratégie et la technologie du groupe. Reelix est en ligne, CargoPilot en construction et Marday Academy en préparation.",
+      "I lead the group's strategy and technology. Reelix is live, CargoPilot is under construction and Marday Academy is in preparation.",
     ),
     order: 0,
   },

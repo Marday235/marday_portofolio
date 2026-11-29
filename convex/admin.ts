@@ -431,10 +431,10 @@ export const seedInit = internalMutation({
 });
 
 /**
- * Passe une base existante au profil « Fondateur et CEO de Marday », depuis le terminal :
+ * Passe une base existante au profil « Fondateur et CEO de Marday Technologies Group » :
  * `npx convex run admin:applyFounderProfile`
- * Phrase d'accroche, Reelix en premier, mini-jeux masqués (pas supprimés),
- * parcours Marday + ASEEST/D, période freelance close. Peut être relancée sans doublon.
+ * Phrase d'accroche, projets du groupe (Reelix, CargoPilot, Marday Academy) ajoutés s'ils
+ * manquent, mini-jeux masqués (pas supprimés), parcours à jour. Peut être relancée sans doublon.
  */
 export const applyFounderProfile = internalMutation({
   args: {},
@@ -447,9 +447,12 @@ export const applyFounderProfile = internalMutation({
         .query("projects")
         .withIndex("by_slug", (q) => q.eq("slug", seed.slug))
         .unique();
-      if (!row) continue;
-      if (seed.category === "main") await ctx.db.patch(row._id, { order: seed.order, summary: seed.summary });
-      else await ctx.db.patch(row._id, { status: "draft" });
+      if (!row) {
+        if (seed.category === "main") await ctx.db.insert("projects", seed);
+        continue;
+      }
+      if (seed.category === "main") await ctx.db.patch(row._id, { order: seed.order, summary: seed.summary, status: seed.status });
+      else await ctx.db.patch(row._id, { status: "draft", order: seed.order });
     }
 
     const timeline = await ctx.db.query("timeline").collect();
@@ -457,8 +460,13 @@ export const applyFounderProfile = internalMutation({
     for (const seed of SEED_TIMELINE) {
       const row = has(seed.title.fr);
       if (!row) await ctx.db.insert("timeline", seed);
-      else if (seed.end) await ctx.db.patch(row._id, { end: seed.end, order: seed.order, description: seed.description });
-      else await ctx.db.patch(row._id, { order: seed.order });
+      else
+        await ctx.db.patch(row._id, {
+          place: seed.place,
+          description: seed.description,
+          order: seed.order,
+          ...(seed.end ? { end: seed.end } : {}),
+        });
     }
     return true;
   },

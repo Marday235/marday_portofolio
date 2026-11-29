@@ -71,19 +71,19 @@ test("seed, project CRUD, slug clash, ordering, drafts hidden", async () => {
   const all = await t.query(api.admin.listProjects, { token });
   const created = all.find(p => p._id === newId)!;
   expect(created.slug).toBe("mon-ete-genial");
-  expect(created.order).toBe(5);
+  expect(created.order).toBe(7);
   h = await t.query(api.public.home, {});
   expect(h.mainProjects.find(p => p.slug === "mon-ete-genial")).toBeUndefined();
   expect(await t.query(api.public.project, { slug: "mon-ete-genial" })).toBeNull();
 
-  await t.mutation(api.admin.move, { token, table: "projects", id: all[1]._id, direction: "up" });
+  for (let k = 0; k < 3; k++) await t.mutation(api.admin.move, { token, table: "projects", id: all[3]._id, direction: "up" });
   h = await t.query(api.public.home, {});
   expect(h.mainProjects.map(p => p.slug)).toEqual(["aseest-d", "reelix"]);
   const pp = await t.query(api.public.project, { slug: "aseest-d" });
   expect(pp!.next!.slug).toBe("reelix");
 
   await t.mutation(api.admin.removeProject, { token, id: newId });
-  expect((await t.query(api.admin.listProjects, { token })).length).toBe(5);
+  expect((await t.query(api.admin.listProjects, { token })).length).toBe(7);
 });
 
 test("settings save, availability, contact messages and rate limit", async () => {
@@ -159,7 +159,7 @@ test("seed fills gallery even when projects already exist", async () => {
   for (const x of g) await t.mutation(api.admin.removeGalleryPhoto, { token, id: x._id });
   expect(await t.mutation(api.admin.seed, { token })).toBe(true);
   expect(await t.query(api.admin.listGallery, { token })).toHaveLength(7);
-  expect((await t.query(api.admin.listProjects, { token })).length).toBe(5);
+  expect((await t.query(api.admin.listProjects, { token })).length).toBe(7);
 });
 
 test("internal seed", async () => {
@@ -189,7 +189,9 @@ test("founder profile: applies to an old database without duplicates", async () 
   await t.mutation(internal.admin.applyFounderProfile, {});
   await t.mutation(internal.admin.applyFounderProfile, {});
   const h = await t.query(api.public.home, {});
-  expect(h.settings.tagline.fr).toContain("Marday");
+  expect(h.settings.tagline.fr).toContain("Marday Technologies Group");
+  expect(h.mainProjects.map((p) => p.slug)).toEqual(["reelix", "aseest-d"]);
+  expect(h.timeline[0].place).toContain("Marday Technologies Group");
   expect(h.timeline.map((it) => it.title.fr)).toEqual(["Fondateur et CEO", "Chargé des affaires extérieures", "Développeur Full Stack freelance"]);
   expect(h.timeline[2].end).toBe("2026");
 });
