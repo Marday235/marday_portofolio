@@ -61,7 +61,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: true,
     category: "main",
     status: "published",
-    order: 5,
+    order: 6,
   },
   {
     slug: "reelix",
@@ -164,6 +164,31 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     order: 3,
   },
   {
+    slug: "tchalink",
+    title: L("TchaLink — annonces entre étudiants", "TchaLink — student listings"),
+    summary: L(
+      "Une plateforme gratuite d'annonces pour les étudiants tchadiens au Cameroun : logements, stages, jobs, bourses et ventes, avec un contact direct sur WhatsApp.",
+      "A free listings platform for Chadian students in Cameroon: housing, internships, jobs, scholarships and sales, with direct contact on WhatsApp.",
+    ),
+    problem: L(
+      "Pour un étudiant tchadien qui vit à Douala, trouver un logement, un stage ou un petit job dépend souvent du bouche-à-oreille.",
+      "For a Chadian student living in Douala, finding housing, an internship or a small job often comes down to word of mouth.",
+    ),
+    solution: L(
+      "Des annonces modérées, classées par catégorie et par ville, avec une recherche. Étudiants et entreprises publient en quelques étapes, et une annonce expirée disparaît toute seule.",
+      "Moderated listings, sorted by category and city, with search. Students and companies post in a few steps, and expired listings disappear on their own.",
+    ),
+    imageIds: [],
+    staticImages: [],
+    techs: ["React", "TypeScript", "Convex", "Tailwind", "Capacitor", "Cloudflare"],
+    liveUrl: "https://tchalink.aseestd.com",
+    year: 2026,
+    featured: true,
+    category: "main",
+    status: "published",
+    order: 4,
+  },
+  {
     slug: "portfolio",
     title: L("Marday 235 — mon portfolio", "Marday 235 — my portfolio"),
     summary: L(
@@ -187,7 +212,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: true,
     category: "main",
     status: "published",
-    order: 4,
+    order: 5,
   },
   {
     slug: "cargopilot",
@@ -206,7 +231,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     category: "main",
     // Masqué pour l'instant : à publier depuis l'admin le moment venu
     status: "draft",
-    order: 6,
+    order: 7,
   },
   {
     slug: "marday-academy",
@@ -225,7 +250,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     category: "main",
     // Masqué pour l'instant : à publier depuis l'admin le moment venu
     status: "draft",
-    order: 7,
+    order: 8,
   },
   {
     slug: "game-card",
@@ -245,7 +270,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 8,
+    order: 9,
   },
   {
     slug: "tic-tac-toe",
@@ -264,7 +289,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 9,
+    order: 10,
   },
   {
     slug: "pendu",
@@ -283,7 +308,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 10,
+    order: 11,
   },
 ];
 

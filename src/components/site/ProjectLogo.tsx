@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Projets dont le logo est dans public/logos/<slug>.webp. */
-const WITH_LOGO = new Set(["reelix", "monexa", "carnet", "foot-douala", "portfolio", "aseest-d"]);
+const WITH_LOGO = new Set(["reelix", "monexa", "carnet", "foot-douala", "tchalink", "portfolio", "aseest-d"]);
 
 /** « Reelix — veille d'actualité » : le nom d'un côté, ce que c'est de l'autre. */
 export function splitTitle(title: string): [name: string, what: string] {
