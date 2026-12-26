@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Img } from "@/components/ui/img";
-import ProjectCover, { BrowserMockup } from "./ProjectCover";
+import ProjectLogo, { splitTitle } from "./ProjectLogo";
 import Socials from "./Socials";
 import { useLang } from "@/lib/i18n";
 import type { HomeData, PublicProject, Settings } from "@/lib/types";
@@ -110,39 +110,30 @@ export function Stats({ settings }: { settings?: Settings }) {
 
 /* ───────────── Projets ───────────── */
 
+/** Projet principal : son logo, ce que c'est, et le lien. Pas de capture. */
 function FeaturedProject({ p }: { p: PublicProject }) {
   const { t, L } = useLang();
+  const [name, what] = splitTitle(L(p.title));
   return (
-    <article className="group">
-      <Link to={`/projets/${p.slug}`} tabIndex={-1} className="block">
-        {p.images[0] || p.liveUrl ? (
-          <BrowserMockup image={p.images[0]} title={L(p.title)} slug={p.slug} url={p.liveUrl} />
-        ) : (
-          <ProjectCover title={L(p.title)} slug={p.slug} className="aspect-[16/9] rounded-lg" />
-        )}
-      </Link>
-      <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
-        <div>
-          <h3 className="text-2xl font-medium leading-tight sm:text-[2rem]">
-            <Link to={`/projets/${p.slug}`} className="transition-colors hover:text-td-yellow">
-              {L(p.title)}
-            </Link>
-          </h3>
-          <p className="mt-2 text-sm text-muted">{p.year}</p>
-        </div>
-        <div>
-          <p className="max-w-prose text-pretty leading-relaxed text-fg/85 sm:text-lg">{L(p.summary)}</p>
-          {p.techs.length > 0 && <p className="mt-4 text-sm text-muted">{p.techs.join(", ")}</p>}
-          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
-            <Button asChild>
-              <Link to={`/projets/${p.slug}`}>{t("viewProject")}</Link>
-            </Button>
-            {p.liveUrl && (
-              <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-link inline-flex items-center gap-1 text-sm font-medium">
-                {t("live")} <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            )}
-          </div>
+    <article className="flex gap-5 border-t border-line pt-8 sm:gap-7">
+      <ProjectLogo slug={p.slug} title={name} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="text-xl font-medium leading-tight sm:text-2xl">
+          <Link to={`/projets/${p.slug}`} className="transition-colors hover:text-td-yellow">
+            {name}
+          </Link>
+        </h3>
+        {what && <p className="mt-1.5 text-muted">{what}</p>}
+        <p className="mt-4 flex-1 text-pretty leading-relaxed text-fg/85">{L(p.summary)}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
+          <Link to={`/projets/${p.slug}`} className="text-link" aria-label={`${t("viewProject")} : ${name}`}>
+            {t("viewProject")}
+          </Link>
+          {p.liveUrl && (
+            <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-link inline-flex items-center gap-1" aria-label={`${t("live")} : ${name}`}>
+              {t("live")} <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
     </article>
@@ -181,26 +172,21 @@ export function Projects({ data }: { data?: HomeData }) {
     <section className="container-x pt-28 sm:pt-40">
       <SectionHeading id="projets" title={t("projectsTitle")} />
       {!data ? (
-        <div className="space-y-24" aria-hidden="true">
-          {[0, 1].map((i) => (
-            <div key={i}>
-              <div className="skeleton aspect-[16/10.6] rounded-lg" />
-              <div className="mt-7 grid gap-5 lg:grid-cols-[5fr_6fr] lg:gap-14">
-                <div className="space-y-3">
-                  <div className="skeleton h-8 w-3/4 rounded-md" />
-                  <div className="skeleton h-3 w-12 rounded-full" />
-                </div>
-                <div className="space-y-3">
-                  <div className="skeleton h-4 w-full rounded-full" />
-                  <div className="skeleton h-4 w-5/6 rounded-full" />
-                  <div className="skeleton mt-6 h-10 w-36 rounded-md" />
-                </div>
+        <div className="grid gap-x-14 gap-y-14 lg:grid-cols-2" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="flex gap-5 border-t border-line pt-8 sm:gap-7">
+              <div className="skeleton size-16 shrink-0 rounded-[22%] sm:size-20" />
+              <div className="flex-1 space-y-3">
+                <div className="skeleton h-7 w-1/2 rounded-md" />
+                <div className="skeleton h-4 w-2/3 rounded-full" />
+                <div className="skeleton h-4 w-full rounded-full" />
+                <div className="skeleton h-4 w-5/6 rounded-full" />
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="space-y-24 sm:space-y-32">
+        <div className="grid gap-x-14 gap-y-14 lg:grid-cols-2">
           {data.mainProjects.map((p) => (
             <FeaturedProject key={p._id} p={p} />
           ))}

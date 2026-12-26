@@ -61,7 +61,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: true,
     category: "main",
     status: "published",
-    order: 3,
+    order: 5,
   },
   {
     slug: "reelix",
@@ -89,6 +89,107 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     order: 0,
   },
   {
+    slug: "monexa",
+    title: L("Monexa — gère ton argent d'étudiant", "Monexa — money management for students"),
+    summary: L(
+      "Une application gratuite qui aide les étudiants à savoir où va leur argent : budget du mois, dépenses, objectifs d'épargne et conseils simples.",
+      "A free app that helps students see where their money goes: monthly budget, expenses, savings goals and simple advice.",
+    ),
+    problem: L(
+      "Avec une petite bourse, il est difficile de suivre ses dépenses et de tenir jusqu'à la fin du mois.",
+      "On a small allowance, it's hard to track spending and make it to the end of the month.",
+    ),
+    solution: L(
+      "L'étudiant note une dépense en quelques secondes et voit ce qui lui reste. Monexa propose un budget par catégorie, suit l'épargne et les prêts entre amis, et un coach IA répond à ses questions.",
+      "Students log an expense in seconds and see what's left. Monexa suggests a budget per category, tracks savings and loans between friends, and an AI coach answers questions.",
+    ),
+    imageIds: [],
+    staticImages: [],
+    techs: ["React", "TypeScript", "TanStack Start", "Convex", "Tailwind", "Cloudflare"],
+    liveUrl: "https://monexa.aseestd.com",
+    year: 2026,
+    featured: true,
+    category: "main",
+    status: "published",
+    order: 1,
+  },
+  {
+    slug: "carnet",
+    title: L("Carnet — notes de cours et idées", "Carnet — class notes and ideas"),
+    summary: L(
+      "Un carnet de notes gratuit pour remplacer le papier : on écrit ses cours et ses idées, on les range par matière et on les retrouve sur tous ses appareils.",
+      "A free notebook to replace paper: write down classes and ideas, sort them by subject and find them on all your devices.",
+    ),
+    problem: L(
+      "Les notes sur papier se perdent et on ne peut pas y faire une recherche.",
+      "Paper notes get lost, and you can't search them.",
+    ),
+    solution: L(
+      "Une page s'ouvre tout de suite et s'enregistre toute seule. Carnets par matière, surligneur, cases à cocher, photos, étiquettes, recherche et partage par lien en lecture seule.",
+      "A page opens right away and saves itself. Notebooks per subject, highlighter, checklists, photos, tags, search and read-only sharing by link.",
+    ),
+    imageIds: [],
+    staticImages: [],
+    techs: ["React", "TypeScript", "TanStack Start", "Convex", "Tailwind", "Cloudflare"],
+    liveUrl: "https://notes.aseestd.com",
+    year: 2026,
+    featured: true,
+    category: "main",
+    status: "published",
+    order: 2,
+  },
+  {
+    slug: "foot-douala",
+    title: L("Foot Douala — organiser ses matchs", "Foot Douala — organise football matches"),
+    summary: L(
+      "Une application où les étudiants tchadiens de Douala organisent leurs matchs de foot et s'y inscrivent depuis leur téléphone.",
+      "An app where Chadian students in Douala organise football matches and sign up from their phones.",
+    ),
+    problem: L(
+      "Les matchs s'organisaient dans des messages WhatsApp éparpillés, sans savoir combien de places restaient.",
+      "Matches were organised through scattered WhatsApp messages, with no clear view of the places left.",
+    ),
+    solution: L(
+      "Une liste claire des matchs avec le terrain, le prix et les places restantes. Quand un match est plein, une liste d'attente prend le relais et prévient le joueur suivant par email.",
+      "A clear list of matches with venue, price and places left. When a match is full, a waiting list takes over and emails the next player.",
+    ),
+    imageIds: [],
+    staticImages: [],
+    techs: ["React", "TypeScript", "TanStack Start", "Convex", "Tailwind", "Cloudflare"],
+    liveUrl: "https://foot.aseestd.com",
+    year: 2026,
+    featured: true,
+    category: "main",
+    status: "published",
+    order: 3,
+  },
+  {
+    slug: "portfolio",
+    title: L("Marday 235 — mon portfolio", "Marday 235 — my portfolio"),
+    summary: L(
+      "Le site que tu visites en ce moment : mon parcours, mes projets et mes photos, en français et en anglais.",
+      "The site you're visiting right now: my journey, my projects and my photos, in French and English.",
+    ),
+    problem: L(
+      "Je voulais un seul endroit pour présenter ce que je construis, facile à mettre à jour et rapide même avec une connexion faible.",
+      "I wanted a single place to show what I'm building, easy to update and fast even on a weak connection.",
+    ),
+    solution: L(
+      "Un site aux couleurs du Tchad, relié à un espace d'administration où je modifie les projets, le parcours, la galerie et les témoignages, et où je lis les messages reçus.",
+      "A site in Chad's colours, connected to an admin area where I edit projects, journey, gallery and testimonials, and read the messages I receive.",
+    ),
+    imageIds: [],
+    staticImages: [],
+    techs: ["React", "TypeScript", "Convex", "Tailwind", "Cloudflare"],
+    liveUrl: "https://marday.aseestd.com",
+    githubUrl: "https://github.com/Marday235/marday_portofolio",
+    year: 2026,
+    featured: true,
+    category: "main",
+    status: "published",
+    order: 4,
+  },
+  {
     slug: "cargopilot",
     title: L("CargoPilot — transport routier", "CargoPilot — road freight"),
     summary: L(
@@ -105,7 +206,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     category: "main",
     // Masqué pour l'instant : à publier depuis l'admin le moment venu
     status: "draft",
-    order: 1,
+    order: 6,
   },
   {
     slug: "marday-academy",
@@ -124,7 +225,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     category: "main",
     // Masqué pour l'instant : à publier depuis l'admin le moment venu
     status: "draft",
-    order: 2,
+    order: 7,
   },
   {
     slug: "game-card",
@@ -144,7 +245,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 4,
+    order: 8,
   },
   {
     slug: "tic-tac-toe",
@@ -163,7 +264,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 5,
+    order: 9,
   },
   {
     slug: "pendu",
@@ -182,7 +283,7 @@ export const SEED_PROJECTS: Infer<typeof projectV>[] = [
     featured: false,
     category: "other",
     status: "draft",
-    order: 6,
+    order: 10,
   },
 ];
 

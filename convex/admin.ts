@@ -479,11 +479,12 @@ export const applyFounderProfile = internalMutation({
  * - ajoute les projets de départ qui manquent ;
  * - donne leur capture aux projets existants qui n'ont encore aucune image ;
  * - remet le résumé de départ pour les slugs listés dans `refreshSummary`.
+ * - remet l'ordre de départ si `refreshOrder` vaut true.
  * Les autres textes ne sont jamais modifiés : les retouches faites dans l'admin restent.
  */
 export const syncSeedProjects = internalMutation({
-  args: { remove: v.optional(v.array(v.string())), refreshSummary: v.optional(v.array(v.string())) },
-  handler: async (ctx, { remove = [], refreshSummary = [] }) => {
+  args: { remove: v.optional(v.array(v.string())), refreshSummary: v.optional(v.array(v.string())), refreshOrder: v.optional(v.boolean()) },
+  handler: async (ctx, { remove = [], refreshSummary = [], refreshOrder = false }) => {
     const bySlug = (slug: string) =>
       ctx.db
         .query("projects")
@@ -507,6 +508,7 @@ export const syncSeedProjects = internalMutation({
         if (row.imageIds.length === 0 && row.staticImages.length === 0 && p.staticImages.length > 0) {
           await ctx.db.patch(row._id, { staticImages: p.staticImages });
         }
+        if (refreshOrder) await ctx.db.patch(row._id, { order: p.order });
         if (refreshSummary.includes(p.slug)) await ctx.db.patch(row._id, { summary: p.summary });
       }
     }

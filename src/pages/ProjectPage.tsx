@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import { api } from "../../convex/_generated/api";
 import Reveal from "@/components/fx/Reveal";
-import ProjectCover, { BrowserMockup } from "@/components/site/ProjectCover";
+import ProjectCover from "@/components/site/ProjectCover";
+import ProjectLogo, { splitTitle } from "@/components/site/ProjectLogo";
 import { Button } from "@/components/ui/button";
 import { Img } from "@/components/ui/img";
 import NotFound from "./NotFound";
@@ -34,7 +35,7 @@ export default function ProjectPage() {
       <div className="container-x pt-28 sm:pt-32" aria-busy="true" aria-label={t("loading")}>
         <div className="skeleton h-9 w-28 rounded-full" />
         <div className="mt-6 max-w-3xl space-y-4">
-          <div className="skeleton h-3 w-14 rounded-full" />
+          <div className="skeleton size-16 rounded-[22%] sm:size-24" />
           <div className="skeleton h-11 w-3/4 rounded-xl sm:h-14" />
           <div className="space-y-2.5 pt-2">
             <div className="skeleton h-4 w-full rounded-full" />
@@ -45,7 +46,6 @@ export default function ProjectPage() {
             <div className="skeleton h-11 w-28 rounded-full" />
           </div>
         </div>
-        <div className="card skeleton mt-12 aspect-[16/9]" />
       </div>
     );
   }
@@ -53,9 +53,10 @@ export default function ProjectPage() {
 
   const { project: p, next } = data;
   const title = L(p.title);
+  const [name, what] = splitTitle(title);
   const problem = L(p.problem);
   const solution = L(p.solution);
-  const hasBody = Boolean(problem || solution || p.images.length > 1);
+  const hasBody = Boolean(problem || solution || p.images.length > 0);
 
   return (
     <article className="container-x pt-28 sm:pt-32">
@@ -66,8 +67,9 @@ export default function ProjectPage() {
       </Button>
 
       <Reveal className="mt-6 max-w-3xl">
-        <p className="text-sm text-muted">{p.year}</p>
-        <h1 className="mt-3 text-[clamp(2.2rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">{title}</h1>
+        <ProjectLogo slug={p.slug} title={name} className="sm:size-24" />
+        <h1 className="mt-7 text-[clamp(2.2rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">{name}</h1>
+        {what && <p className="mt-3 font-display text-lg font-medium sm:text-xl">{what}</p>}
         <p className="mt-5 text-lg text-pretty text-muted">{L(p.summary)}</p>
         <div className="mt-7 flex flex-wrap gap-2">
           {p.liveUrl && (
@@ -87,16 +89,6 @@ export default function ProjectPage() {
         </div>
       </Reveal>
 
-      <Reveal delay={0.1} className="mt-12">
-        {p.images.length > 0 ? (
-          <button onClick={() => setZoom(p.images[0])} className="block w-full cursor-zoom-in text-left">
-            <BrowserMockup image={p.images[0]} title={title} slug={p.slug} url={p.liveUrl} />
-          </button>
-        ) : (
-          <BrowserMockup title={title} slug={p.slug} url={p.liveUrl} />
-        )}
-      </Reveal>
-
       <div className={hasBody ? "mt-14 grid gap-10 lg:grid-cols-[1fr_280px]" : "mt-10"}>
         {hasBody && <div className="space-y-10">
           {problem && (
@@ -111,10 +103,10 @@ export default function ProjectPage() {
               <p className="mt-3 whitespace-pre-line text-pretty leading-relaxed text-fg/85 sm:text-lg">{solution}</p>
             </Reveal>
           )}
-          {p.images.length > 1 && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {p.images.slice(1).map((src) => (
-                <button key={src} onClick={() => setZoom(src)} className="group cursor-zoom-in overflow-hidden rounded-md border border-line">
+          {p.images.length > 0 && (
+            <div className={p.images.length > 1 ? "grid gap-4 sm:grid-cols-2" : ""}>
+              {p.images.map((src) => (
+                <button key={src} onClick={() => setZoom(src)} className="group block w-full cursor-zoom-in overflow-hidden rounded-md border border-line">
                   <ProjectCover image={src} title={title} slug={p.slug} className="aspect-[16/10]" />
                 </button>
               ))}
