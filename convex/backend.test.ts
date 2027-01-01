@@ -152,6 +152,20 @@ test("gallery: seed, add uploads on top, hide, delete", async () => {
   await t.mutation(api.admin.move, { token, table: "gallery", id: list[2]._id, direction: "up" });
 });
 
+test("cropGalleryPhoto: admin only, checked, visible on the site", async () => {
+  const t = convexTest(schema, modules);
+  const token = await login(t);
+  await t.mutation(api.admin.seed, { token });
+  const [g] = await t.query(api.admin.listGallery, { token });
+  const crop = { x: 10, y: 80, zoom: 1.5 };
+  await expect(t.mutation(api.admin.cropGalleryPhoto, { token: "faux", id: g._id, crop })).rejects.toThrow();
+  await expect(t.mutation(api.admin.cropGalleryPhoto, { token, id: g._id, crop: { ...crop, zoom: 9 } })).rejects.toThrow();
+  await t.mutation(api.admin.cropGalleryPhoto, { token, id: g._id, crop });
+  // Changer la légende ne perd pas le cadrage
+  await t.mutation(api.admin.updateGalleryPhoto, { token, id: g._id, caption: { fr: "x", en: "" }, published: true });
+  expect((await t.query(api.public.home, {})).gallery[0].crop).toEqual(crop);
+});
+
 test("seed fills gallery even when projects already exist", async () => {
   const t = convexTest(schema, modules);
   const token = await login(t);

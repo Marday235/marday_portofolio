@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import type { HomeData } from "@/lib/types";
+import { cropStyle } from "@/lib/crop";
 import { cn } from "@/lib/utils";
 import { Img } from "@/components/ui/img";
 
@@ -39,13 +40,13 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
     return (
       <section className="container-x pt-28 sm:pt-40" aria-hidden="true">
         <div className="skeleton mb-12 h-10 w-2/3 rounded-md sm:mb-16 sm:h-12" />
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-14">
-          <div className="skeleton aspect-[4/5] rounded-lg" />
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14">
           <div className="hidden space-y-6 lg:block">
             {[0, 1, 2, 3, 4, 5].map((k) => (
               <div key={k} className="skeleton h-4 w-3/4 rounded-full" />
             ))}
           </div>
+          <div className="skeleton aspect-[4/5] max-h-[68svh] w-full rounded-lg lg:aspect-auto lg:h-[min(36rem,68svh)] lg:max-h-none" />
         </div>
       </section>
     );
@@ -70,7 +71,7 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
         {t("galleryTitle")}
       </h2>
 
-      <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-start lg:gap-14">
+      <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:items-start lg:gap-14">
         <div>
           {/* Téléphone et tablette : légende et flèches, au-dessus de la photo */}
           <div className="mb-4 flex min-h-[4.75rem] items-center justify-between gap-4 lg:hidden">
@@ -106,66 +107,67 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
               )}
             </div>
           )}
-          <button
-            onClick={() => setOpen(index)}
-            className={cn(
-              "relative isolate block aspect-[4/5] max-h-[68svh] w-full cursor-zoom-in overflow-hidden rounded-lg bg-surface lg:aspect-auto lg:h-[min(36rem,68svh)] lg:max-h-none",
-              !layers.some(({ p }) => loaded.has(p._id)) && "skeleton",
-            )}
-            aria-label={caption || "Photo"}
+
+          {/* Grand écran : la liste glisse pour garder la légende active en haut */}
+          <div
+            className="hidden overflow-clip [mask-image:linear-gradient(#000_55%,transparent)] lg:block"
+            style={{ height: ROW * ROWS }}
           >
-            {layers.map(({ p, i }) => (
-              <div
-                key={p._id}
-                className={cn(
-                  "absolute inset-0 flex items-center justify-center transition-opacity duration-1000 motion-reduce:transition-none",
-                  i === index ? "z-20" : i === view.previous && !loaded.has(photo._id) ? "z-10" : "z-10 opacity-0",
-                )}
-              >
-                {/* Le reste du cadre : la même photo, floue et sombre. La vraie est montrée en entier. */}
-                <img src={p.url} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl" />
-                <Img
-                  src={p.url}
-                  alt=""
-                  loading={i === index ? "lazy" : "eager"}
-                  decoding="async"
-                  onLoad={() => setLoaded((l) => new Set(l).add(p._id))}
-                  className="relative max-h-full max-w-full"
-                />
-              </div>
-            ))}
-          </button>
+            <ol
+              className="transition-transform duration-[900ms] ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none"
+              style={{ transform: `translateY(${-index * ROW}px)` }}
+            >
+              {photos.map((p, i) => {
+                const active = i === index;
+                return (
+                  <li key={p._id} style={{ height: ROW }}>
+                    <button
+                      onClick={() => show(i, true)}
+                      onFocus={(e) => e.target.matches(":focus-visible") && show(i, true)}
+                      aria-current={active || undefined}
+                      className={cn(
+                        "flex size-full cursor-pointer items-center text-left leading-snug transition-colors duration-500 focus-visible:outline-offset-[-2px]",
+                        active ? "text-xl font-medium text-fg" : "text-lg text-muted hover:text-fg",
+                      )}
+                    >
+                      {L(p.caption) || "Photo"}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
 
-        {/* Grand écran : la liste glisse pour garder la légende active en haut */}
-        <div
-          className="hidden overflow-clip [mask-image:linear-gradient(#000_55%,transparent)] lg:block"
-          style={{ height: ROW * ROWS }}
+        {/* La photo remplit le cadre, selon le cadrage choisi dans l'admin ; un clic l'ouvre en entier */}
+        <button
+          onClick={() => setOpen(index)}
+          className={cn(
+            "relative isolate block aspect-[4/5] max-h-[68svh] w-full cursor-zoom-in overflow-hidden rounded-lg lg:aspect-auto lg:h-[min(36rem,68svh)] lg:max-h-none",
+            !layers.some(({ p }) => loaded.has(p._id)) && "skeleton",
+          )}
+          aria-label={caption || "Photo"}
         >
-          <ol
-            className="transition-transform duration-[900ms] ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none"
-            style={{ transform: `translateY(${-index * ROW}px)` }}
-          >
-            {photos.map((p, i) => {
-              const active = i === index;
-              return (
-                <li key={p._id} style={{ height: ROW }}>
-                  <button
-                    onClick={() => show(i, true)}
-                    onFocus={(e) => e.target.matches(":focus-visible") && show(i, true)}
-                    aria-current={active || undefined}
-                    className={cn(
-                      "flex size-full cursor-pointer items-center text-left leading-snug transition-colors duration-500 focus-visible:outline-offset-[-2px]",
-                      active ? "text-xl font-medium text-fg" : "text-lg text-muted hover:text-fg",
-                    )}
-                  >
-                    {L(p.caption) || "Photo"}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+          {layers.map(({ p, i }) => (
+            <div
+              key={p._id}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none",
+                i === index ? "z-20" : i === view.previous && !loaded.has(photo._id) ? "z-10" : "z-10 opacity-0",
+              )}
+            >
+              <Img
+                src={p.url}
+                alt=""
+                loading={i === index ? "lazy" : "eager"}
+                decoding="async"
+                onLoad={() => setLoaded((l) => new Set(l).add(p._id))}
+                className="size-full object-cover"
+                style={cropStyle(p.crop)}
+              />
+            </div>
+          ))}
+        </button>
       </div>
 
       <AnimatePresence>

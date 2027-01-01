@@ -48,10 +48,14 @@ export const testimonialFields = {
   order: v.number(),
 };
 
+/** Cadrage choisi dans l'admin : position en % et zoom (1 à 3). */
+export const cropField = v.object({ x: v.number(), y: v.number(), zoom: v.number() });
+
 export const galleryFields = {
   imageId: v.optional(v.id("_storage")),
   /** Photo servie depuis /public (contenu de départ). */
   staticImage: v.optional(v.string()),
+  crop: v.optional(cropField),
   caption: localized,
   published: v.boolean(),
   order: v.number(),

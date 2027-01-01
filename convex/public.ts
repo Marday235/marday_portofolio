@@ -42,6 +42,7 @@ export const home = query({
         galleryRows.map(async (g) => ({
           _id: g._id,
           caption: g.caption,
+          crop: g.crop,
           url: g.imageId ? await ctx.storage.getUrl(g.imageId) : (g.staticImage ?? null),
         })),
       )

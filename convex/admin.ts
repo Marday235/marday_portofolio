@@ -4,6 +4,7 @@ import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireAdmin, slugify } from "./lib";
 import {
+  cropField,
   galleryFields,
   projectFields,
   settingsFields,
@@ -300,6 +301,18 @@ export const updateGalleryPhoto = mutation({
   handler: async (ctx, a) => {
     await requireAdmin(ctx, a.token);
     await ctx.db.patch(a.id, { caption: a.caption, published: a.published });
+  },
+});
+
+/** Enregistre le cadrage d'une photo. Le fichier d'origine n'est pas modifié. */
+export const cropGalleryPhoto = mutation({
+  args: { token, id: v.id("gallery"), crop: cropField },
+  handler: async (ctx, a) => {
+    await requireAdmin(ctx, a.token);
+    const { x, y, zoom } = a.crop;
+    const ok = [x, y].every((n) => n >= 0 && n <= 100) && zoom >= 1 && zoom <= 3;
+    if (!ok) throw new ConvexError("Cadrage invalide.");
+    await ctx.db.patch(a.id, { crop: { x, y, zoom } });
   },
 });
 

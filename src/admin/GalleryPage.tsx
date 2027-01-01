@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Eye, EyeOff, ImagePlus, LoaderCircle } from "lucide-react";
+import { Crop, Eye, EyeOff, ImagePlus, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "../../convex/_generated/api";
 import type { Doc, Id } from "../../convex/_generated/dataModel";
@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { compressImage, uploadToConvex } from "@/lib/upload";
 import { cn, errorMessage } from "@/lib/utils";
+import { cropStyle } from "@/lib/crop";
+import { CropDialog } from "./CropDialog";
 import { useToken } from "./session";
 import { ConfirmDelete, Empty, Loading, MoveButtons, PageHeader } from "./ui";
 
@@ -18,6 +20,7 @@ function PhotoCard({ g, first, last }: { g: Row; first: boolean; last: boolean }
   const update = useMutation(api.admin.updateGalleryPhoto);
   const remove = useMutation(api.admin.removeGalleryPhoto);
   const [caption, setCaption] = useState(g.caption);
+  const [cropping, setCropping] = useState(false);
   const dirty = caption.fr !== g.caption.fr || caption.en !== g.caption.en;
 
   const save = (published = g.published) =>
@@ -25,22 +28,26 @@ function PhotoCard({ g, first, last }: { g: Row; first: boolean; last: boolean }
 
   return (
     <li className={cn("card overflow-hidden", !g.published && "opacity-60")}>
-      <div className="relative aspect-[4/5] bg-surface-2">
-        {g.url && <img src={g.url} alt="" className="h-full w-full object-cover" loading="lazy" />}
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface-2">
+        {g.url && <img src={g.url} alt="" className="h-full w-full object-cover" style={cropStyle(g.crop)} loading="lazy" />}
         {!g.published && <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] text-white">Masquée</span>}
       </div>
       <div className="space-y-2 p-3">
         <Input placeholder="Légende FR (facultatif)" value={caption.fr} onChange={(e) => setCaption({ ...caption, fr: e.target.value })} onBlur={() => dirty && save()} className="h-9" />
         <Input placeholder="Caption EN" value={caption.en} onChange={(e) => setCaption({ ...caption, en: e.target.value })} onBlur={() => dirty && save()} className="h-9" />
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center sm:gap-1">
           <MoveButtons table="gallery" id={g._id} first={first} last={last} />
           <Button size="icon" variant="ghost" title={g.published ? "Masquer" : "Afficher"} onClick={() => save(!g.published)}>
             {g.published ? <Eye /> : <EyeOff />}
+          </Button>
+          <Button size="icon" variant="ghost" title="Cadrer" aria-label="Cadrer la photo" disabled={!g.url} onClick={() => setCropping(true)}>
+            <Crop />
           </Button>
           <span className="flex-1" />
           <ConfirmDelete onConfirm={() => remove({ token, id: g._id })} label="" />
         </div>
       </div>
+      {cropping && g.url && <CropDialog id={g._id} url={g.url} initial={g.crop} onClose={() => setCropping(false)} />}
     </li>
   );
 }
@@ -78,7 +85,7 @@ export default function GalleryPage() {
     <>
       <PageHeader
         title="Galerie"
-        description="Vos moments et coulisses. Les 9 premières s'affichent sur l'accueil ; toutes sont visibles dans la visionneuse."
+        description="Vos moments et coulisses. Elles défilent sur l'accueil dans cet ordre. Le bouton de cadrage choisit la partie visible de chaque photo."
         action={
           <Button onClick={() => input.current?.click()} disabled={uploading > 0}>
             {uploading > 0 ? <LoaderCircle className="animate-spin" /> : <ImagePlus />}
