@@ -77,3 +77,74 @@
   }
 }
 
+/* ───── Chargement : squelettes brillants, barre de progression ─────
+ * Utilisé par les classes `skeleton` et `loader-bar` dans tout le site. */
+.skeleton {
+  background-color: var(--color-surface-2);
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.06) 40%,
+    rgb(254 203 0 / 0.05) 50%,
+    rgb(255 255 255 / 0.06) 60%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+/* Image arrivée : on coupe la brillance derrière elle */
+.skeleton:has(> img.is-loaded),
+.skeleton:has(> div > img.is-loaded) {
+  animation: none;
+  background-image: none;
+}
+.loader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-td-blue), var(--color-td-yellow), var(--color-td-red), transparent);
+  animation: loader-slide 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes skeleton-sweep {
+  0% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
+}
+@keyframes loader-slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+/* ───── Entrée de l'accueil : la ligne se trace, le nom monte, la photo suit ───── */
+.tricolor-h {
+  height: 10px;
+  background: linear-gradient(
+    var(--color-td-blue) 0 2px,
+    transparent 2px 4px,
+    var(--color-td-yellow) 4px 6px,
+    transparent 6px 8px,
+    var(--color-td-red) 8px 10px
+  );
+}
+.line-draw { animation: line-draw 1.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
+.spine-draw { animation: spine-draw 1.6s 1s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.photo-grow { animation: photo-grow 1.2s 0.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.name-line { display: block; overflow: hidden; padding-block: 0.1em 0.2em; margin-block: -0.1em -0.2em; }
+.name-line > span { display: block; animation: name-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.name-line:nth-child(2) > span { animation-delay: 0.1s; }
+.fade-up { animation: fade-up 0.8s 0.45s ease-out both; }
+@keyframes line-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes spine-draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes photo-grow { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes name-up { from { transform: translateY(130%); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(12px); } }
+/* Tant que l'écran de chargement cache la page, le mouvement attend */
+body:has(> #splash:not(.is-done)) :is(.line-draw, .spine-draw, .photo-grow, .name-line > span, .fade-up) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton, .loader-bar::after, .line-draw, .spine-draw, .photo-grow, .name-line > span, .fade-up { animation: none; }
+}

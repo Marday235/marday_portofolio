@@ -1,9 +1,7 @@
 import { Link } from "react-router";
-import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Img } from "@/components/ui/img";
-import ProjectLogo, { splitTitle } from "./ProjectLogo";
-import Socials from "./Socials";
+import ProjectShowcase from "./ProjectShowcase";
 import { useLang } from "@/lib/i18n";
 import type { HomeData, PublicProject, Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -21,53 +19,52 @@ export function SectionHeading({ title, id }: { title: string; id?: string }) {
 /** Le site du groupe, mis en avant dès l'accueil. */
 const MARDAY_URL = "https://mardaytech.aseestd.com";
 
+/** La photo est posée sur la ligne tricolore, qui se trace à l'arrivée. */
 export function Hero({ settings }: { settings?: Settings }) {
   const { t, L } = useLang();
   return (
-    <section className="pt-28 sm:pt-36">
-      <div className="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
-        <figure className="w-32 sm:w-44 lg:order-2 lg:w-[16rem] xl:w-[19rem]">
-          <div className="skeleton relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-md">
-            <Img
-              src="/marday.webp"
-              alt="Abdoulaye Wardougou"
-              width={640}
-              height={640}
-              fetchPriority="high"
-              className="size-full object-cover"
-            />
-          </div>
-          <figcaption className="mt-3 hidden text-sm text-muted lg:block">{t("basedIn")}</figcaption>
-        </figure>
-
-        <div className="lg:order-1">
-          <h1 className="text-[clamp(2.4rem,10vw,5.75rem)] lg:text-[clamp(3.5rem,6.4vw,5.75rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
-            Abdoulaye
-            <br />
-            Wardougou
+    <section className="relative z-10 overflow-hidden bg-ink pt-28 lg:pt-32">
+      <div className="container-x grid gap-12 lg:min-h-[min(40rem,calc(100svh-12.5rem))] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
+        <div className="lg:self-center lg:pb-14">
+          <a href={MARDAY_URL} target="_blank" rel="noreferrer" className="fade-up inline-block rounded-sm transition-opacity hover:opacity-80">
+            <img src="/marday-group.webp" alt="Marday Technologies Group" width={300} height={110} className="h-10 w-auto sm:h-12" />
+          </a>
+          <h1 className="mt-7 text-[clamp(2.3rem,10.4vw,5.5rem)] font-medium leading-none tracking-[-0.04em] lg:text-[clamp(3.4rem,6.4vw,5.4rem)]">
+            <span className="name-line">
+              <span>Abdoulaye</span>
+            </span>
+            <span className="name-line">
+              <span>Wardougou</span>
+            </span>
           </h1>
-          <div className="mt-8 flex items-center gap-4 sm:gap-5">
-            <a href={MARDAY_URL} target="_blank" rel="noreferrer" className="shrink-0 rounded-sm transition-opacity hover:opacity-80">
-              <img src="/marday-group.webp" alt="Marday Technologies Group" width={300} height={110} className="h-9 w-auto sm:h-11" />
-            </a>
-            <span className="h-12 w-px shrink-0 bg-line sm:h-14" aria-hidden="true" />
-            <p className="max-w-[26rem] text-balance font-display text-base font-medium leading-snug sm:text-2xl">{t("role")}</p>
+          <div className="fade-up">
+            <p className="mt-7 max-w-[24rem] text-balance text-xl leading-snug sm:text-2xl">{t("role")}</p>
+            <p className="mt-4 max-w-[34rem] text-pretty leading-relaxed text-muted sm:text-lg">{settings ? L(settings.tagline) : ""}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Button asChild size="lg">
+                <a href={MARDAY_URL} target="_blank" rel="noreferrer">
+                  {t("discoverMarday")}
+                </a>
+              </Button>
+              <Link to="/#contact" className="text-link font-medium">
+                {t("contactMe")}
+              </Link>
+            </div>
           </div>
-          <p className="mt-2 text-muted">{t("otherRoles")}</p>
-          <p className="mt-7 max-w-[36rem] text-lg leading-relaxed text-fg/85 sm:text-xl">{settings ? L(settings.tagline) : ""}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Button asChild size="lg">
-              <a href={MARDAY_URL} target="_blank" rel="noreferrer">
-                {t("discoverMarday")}
-              </a>
-            </Button>
-            <Link to="/#contact" className="text-link font-medium">
-              {t("contactMe")}
-            </Link>
-          </div>
-          <Socials settings={settings} className="mt-10" />
+        </div>
+
+        <div className="photo-grow skeleton mx-auto aspect-[5/7] w-[min(70vw,17rem)] overflow-hidden rounded-t-full lg:w-[20rem] xl:w-[22rem]">
+          <Img
+            src="/marday.webp"
+            alt="Abdoulaye Wardougou"
+            width={480}
+            height={600}
+            fetchPriority="high"
+            className="size-full object-cover object-[42%_0]"
+          />
         </div>
       </div>
+      <div className="tricolor-h line-draw mb-10 sm:mb-14" aria-hidden="true" />
     </section>
   );
 }
@@ -110,36 +107,6 @@ export function Stats({ settings }: { settings?: Settings }) {
 
 /* ───────────── Projets ───────────── */
 
-/** Projet principal : son logo, ce que c'est, et le lien. Pas de capture. */
-function FeaturedProject({ p }: { p: PublicProject }) {
-  const { t, L } = useLang();
-  const [name, what] = splitTitle(L(p.title));
-  return (
-    <article className="flex gap-5 border-t border-line pt-8 sm:gap-7">
-      <ProjectLogo slug={p.slug} title={name} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="text-xl font-medium leading-tight sm:text-2xl">
-          <Link to={`/projets/${p.slug}`} className="transition-colors hover:text-td-yellow">
-            {name}
-          </Link>
-        </h3>
-        {what && <p className="mt-1.5 text-muted">{what}</p>}
-        <p className="mt-4 flex-1 text-pretty leading-relaxed text-fg/85">{L(p.summary)}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
-          <Link to={`/projets/${p.slug}`} className="text-link" aria-label={`${t("viewProject")} : ${name}`}>
-            {t("viewProject")}
-          </Link>
-          {p.liveUrl && (
-            <a href={p.liveUrl} target="_blank" rel="noreferrer" className="text-link inline-flex items-center gap-1" aria-label={`${t("live")} : ${name}`}>
-              {t("live")} <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
-
 /** Mini-projet : expliqué en texte seulement, sans capture. */
 function SmallProject({ p }: { p: PublicProject }) {
   const { t, L } = useLang();
@@ -169,32 +136,34 @@ function SmallProject({ p }: { p: PublicProject }) {
 export function Projects({ data }: { data?: HomeData }) {
   const { t } = useLang();
   return (
-    <section className="container-x pt-28 sm:pt-40">
-      <SectionHeading id="projets" title={t("projectsTitle")} />
-      {!data ? (
-        <div className="grid gap-x-14 gap-y-14 lg:grid-cols-2" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex gap-5 border-t border-line pt-8 sm:gap-7">
-              <div className="skeleton size-16 shrink-0 rounded-[22%] sm:size-20" />
-              <div className="flex-1 space-y-3">
-                <div className="skeleton h-7 w-1/2 rounded-md" />
-                <div className="skeleton h-4 w-2/3 rounded-full" />
-                <div className="skeleton h-4 w-full rounded-full" />
-                <div className="skeleton h-4 w-5/6 rounded-full" />
+    <section>
+      <div className="relative z-10 bg-fg py-20 text-center text-ink sm:py-28 [&_:focus-visible]:outline-ink">
+        <div className="container-x">
+          <h2 id="projets" className="mb-14 text-[clamp(1.85rem,4.4vw,3rem)] font-medium leading-[1.08] text-balance sm:mb-16">
+            {t("projectsTitle")}
+          </h2>
+          {!data ? (
+            <div aria-hidden="true">
+              <div className="mx-auto flex max-w-[22rem] flex-wrap justify-center gap-4 sm:max-w-none sm:gap-5 lg:gap-7">
+                {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="animate-pulse bg-ink/10 motion-reduce:animate-none size-[4.25rem] rounded-[22%] sm:size-20 lg:size-24" />
+                ))}
+              </div>
+              <div className="mx-auto mt-12 max-w-[30rem] space-y-4">
+                <div className="animate-pulse bg-ink/10 motion-reduce:animate-none mx-auto h-8 w-1/2 rounded-md" />
+                <div className="animate-pulse bg-ink/10 motion-reduce:animate-none h-4 w-full rounded-full" />
+                <div className="animate-pulse bg-ink/10 motion-reduce:animate-none mx-auto h-4 w-5/6 rounded-full" />
+                <div className="animate-pulse bg-ink/10 motion-reduce:animate-none mx-auto h-10 w-36 rounded-md" />
               </div>
             </div>
-          ))}
+          ) : (
+            data.mainProjects.length > 0 && <ProjectShowcase projects={data.mainProjects} />
+          )}
         </div>
-      ) : (
-        <div className="grid gap-x-14 gap-y-14 lg:grid-cols-2">
-          {data.mainProjects.map((p) => (
-            <FeaturedProject key={p._id} p={p} />
-          ))}
-        </div>
-      )}
+      </div>
 
       {data && data.otherProjects.length > 0 && (
-        <div className="mt-28 border-t border-line pt-12 sm:mt-36">
+        <div className="container-x pt-20 sm:pt-28">
           <h3 className="text-2xl font-medium">{t("otherProjects")}</h3>
           <p className="mt-2 text-muted">{t("otherProjectsSub")}</p>
           <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">

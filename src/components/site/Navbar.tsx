@@ -62,7 +62,7 @@ export default function Navbar({ settings }: { settings?: Settings }) {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300",
-        scrolled || open ? "border-b border-line bg-ink/80 backdrop-blur-xl" : "border-b border-transparent",
+        scrolled || open ? "border-b border-line bg-ink/[0.97]" : "border-b border-transparent",
       )}
     >
       <nav className="container-x flex h-16 items-center justify-between">
