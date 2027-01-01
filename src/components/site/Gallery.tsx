@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -8,14 +9,32 @@ import { Img } from "@/components/ui/img";
 
 type Photo = HomeData["gallery"][number];
 
+/** Hauteur d'une légende et nombre de légendes visibles dans la liste (grand écran). */
+const ROW = 78;
+const ROWS = 5;
+
 /**
- * Galerie « carnet » : une grande photo, et la liste des légendes à côté.
- * On choisit une légende, la photo change. Sur téléphone, des flèches sous la photo.
+ * Galerie qui défile : une grande photo, et la liste des légendes qui glisse à côté.
+ * La barre jaune compte le temps ; quand elle est pleine, on passe à la suivante.
+ * Une photo choisie reste deux fois plus longtemps, puis le défilé reprend.
+ * Seules la photo affichée, la précédente et la suivante sont chargées.
  */
 export default function Gallery({ photos }: { photos?: Photo[] }) {
   const { t, L } = useLang();
-  const [current, setCurrent] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState({ current: 0, previous: -1, picked: false });
+  const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
+  const [visible, setVisible] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const ready = Boolean(photos?.length);
+
+  useEffect(() => {
+    if (!ready || !root.current) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, [ready]);
+
   if (!photos) {
     return (
       <section className="container-x pt-28 sm:pt-40" aria-hidden="true">
@@ -33,10 +52,17 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
   }
   if (photos.length === 0) return null;
   const n = photos.length;
-  const index = Math.min(current, n - 1);
+  const index = Math.min(view.current, n - 1);
   const photo = photos[index];
   const caption = L(photo.caption);
-  const go = (d: number) => setCurrent((index + d + n) % n);
+  const next = (index + 1) % n;
+  const show = (i: number, picked: boolean) =>
+    setView((v) => (v.current === i ? { ...v, picked } : { current: i, previous: v.current, picked }));
+  const go = (d: number) => show((index + d + n) % n, true);
+  // La précédente reste affichée jusqu'à ce que la nouvelle soit arrivée : jamais de trou
+  const layers = photos
+    .map((p, i) => ({ p, i }))
+    .filter(({ i }) => i === index || i === view.previous || (i === next && visible && loaded.has(photo._id)));
 
   return (
     <section className="container-x pt-28 sm:pt-40" aria-labelledby="galerie">
@@ -44,54 +70,102 @@ export default function Gallery({ photos }: { photos?: Photo[] }) {
         {t("galleryTitle")}
       </h2>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-start lg:gap-14">
-        <button
-          onClick={() => setOpen(index)}
-          className="skeleton relative block aspect-[4/5] w-full overflow-hidden rounded-lg ring-1 ring-fg/10 transition-shadow duration-200 hover:ring-fg/40 cursor-zoom-in"
-          aria-label={caption || "Photo"}
-        >
-          <Img key={photo._id} src={photo.url} alt={caption || "Photo"} decoding="async" className="absolute inset-0 size-full object-cover" />
-        </button>
-
-        {/* Téléphone et tablette : légende + flèches */}
-        <div className="flex items-center justify-between gap-4 lg:hidden">
-          <p className="min-w-0 text-fg">
-            {caption}
-            <span className="ml-2 text-sm tabular-nums text-muted">
-              {index + 1}/{n}
-            </span>
-          </p>
-          <div className="flex shrink-0 gap-2">
-            <button onClick={() => go(-1)} aria-label={t("prev")} className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg cursor-pointer">
-              <ChevronLeft className="size-4" aria-hidden="true" />
-            </button>
-            <button onClick={() => go(1)} aria-label={t("next")} className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg cursor-pointer">
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </button>
+      <div ref={root} className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-start lg:gap-14">
+        <div>
+          {/* Téléphone et tablette : légende et flèches, au-dessus de la photo */}
+          <div className="mb-4 flex min-h-[4.75rem] items-center justify-between gap-4 lg:hidden">
+            <p className="min-w-0 text-lg font-medium leading-snug text-fg">
+              {caption}
+              <span className="ml-2 text-sm font-normal tabular-nums text-muted">
+                {index + 1}/{n}
+              </span>
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <button onClick={() => go(-1)} aria-label={t("prev")} className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg cursor-pointer">
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+              <button onClick={() => go(1)} aria-label={t("next")} className="grid size-10 place-items-center rounded-md border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg cursor-pointer">
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
+          {n > 1 && (
+            <div className="mb-5 h-0.5 overflow-hidden bg-fg/15 motion-reduce:hidden" aria-hidden="true">
+              {loaded.has(photo._id) && (
+                <span
+                  key={`${photo._id}-${view.picked}`}
+                  className="gallery-bar block h-full bg-td-yellow"
+                  style={
+                    {
+                      animationDuration: view.picked ? "10s" : "5s",
+                      animationPlayState: visible && open === null ? "running" : "paused",
+                    } as CSSProperties
+                  }
+                  onAnimationEnd={() => show(next, false)}
+                />
+              )}
+            </div>
+          )}
+          <button
+            onClick={() => setOpen(index)}
+            className={cn(
+              "relative isolate block aspect-[4/5] max-h-[68svh] w-full cursor-zoom-in overflow-hidden rounded-lg bg-surface lg:aspect-auto lg:h-[min(36rem,68svh)] lg:max-h-none",
+              !layers.some(({ p }) => loaded.has(p._id)) && "skeleton",
+            )}
+            aria-label={caption || "Photo"}
+          >
+            {layers.map(({ p, i }) => (
+              <div
+                key={p._id}
+                className={cn(
+                  "absolute inset-0 flex items-center justify-center transition-opacity duration-1000 motion-reduce:transition-none",
+                  i === index ? "z-20" : i === view.previous && !loaded.has(photo._id) ? "z-10" : "z-10 opacity-0",
+                )}
+              >
+                {/* Le reste du cadre : la même photo, floue et sombre. La vraie est montrée en entier. */}
+                <img src={p.url} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl" />
+                <Img
+                  src={p.url}
+                  alt=""
+                  loading={i === index ? "lazy" : "eager"}
+                  decoding="async"
+                  onLoad={() => setLoaded((l) => new Set(l).add(p._id))}
+                  className="relative max-h-full max-w-full"
+                />
+              </div>
+            ))}
+          </button>
         </div>
 
-        {/* Grand écran : la liste des légendes, on clique pour changer de photo */}
-        <ol className="hidden border-t border-line lg:block">
-          {photos.map((p, i) => {
-            const active = i === index;
-            return (
-              <li key={p._id} className="border-b border-line">
-                <button
-                  onClick={() => setCurrent(i)}
-                  aria-current={active || undefined}
-                  className={cn(
-                    "group flex w-full items-center gap-4 py-4 text-left transition-colors cursor-pointer",
-                    active ? "text-fg" : "text-muted hover:text-fg",
-                  )}
-                >
-                  <span className={cn("h-px w-8 shrink-0 origin-left transition-[transform,background-color] duration-300", active ? "scale-x-100 bg-td-yellow" : "scale-x-[0.375] bg-fg/30 group-hover:bg-fg/60")} aria-hidden="true" />
-                  <span className="text-lg leading-snug">{L(p.caption) || "Photo"}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        {/* Grand écran : la liste glisse pour garder la légende active en haut */}
+        <div
+          className="hidden overflow-clip [mask-image:linear-gradient(#000_55%,transparent)] lg:block"
+          style={{ height: ROW * ROWS }}
+        >
+          <ol
+            className="transition-transform duration-[900ms] ease-[cubic-bezier(0.3,0.7,0.2,1)] motion-reduce:transition-none"
+            style={{ transform: `translateY(${-index * ROW}px)` }}
+          >
+            {photos.map((p, i) => {
+              const active = i === index;
+              return (
+                <li key={p._id} style={{ height: ROW }}>
+                  <button
+                    onClick={() => show(i, true)}
+                    onFocus={(e) => e.target.matches(":focus-visible") && show(i, true)}
+                    aria-current={active || undefined}
+                    className={cn(
+                      "flex size-full cursor-pointer items-center text-left leading-snug transition-colors duration-500 focus-visible:outline-offset-[-2px]",
+                      active ? "text-xl font-medium text-fg" : "text-lg text-muted hover:text-fg",
+                    )}
+                  >
+                    {L(p.caption) || "Photo"}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
 
       <AnimatePresence>

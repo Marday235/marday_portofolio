@@ -196,3 +196,14 @@ test("founder profile: applies to an old database without duplicates", async () 
   expect(h.timeline.map((it) => it.title.fr)).toEqual(["Fondateur et CEO", "Chargé des affaires extérieures", "Développeur Full Stack freelance"]);
   expect(h.timeline[2].end).toBe("2026");
 });
+
+test("captionGallery only fills empty captions", async () => {
+  const t = convexTest(schema, modules);
+  const [empty, written] = await t.run(async (ctx) => [
+    await ctx.db.insert("gallery", { staticImage: "/a.webp", caption: { fr: "", en: "" }, published: true, order: 0 }),
+    await ctx.db.insert("gallery", { staticImage: "/b.webp", caption: { fr: "Déjà là", en: "" }, published: true, order: 1 }),
+  ]);
+  const caption = { fr: "Nouvelle", en: "New" };
+  expect(await t.mutation(internal.admin.captionGallery, { items: [{ id: empty, caption }, { id: written, caption }] })).toBe(1);
+  expect(await t.run(async (ctx) => [(await ctx.db.get(empty))!.caption.fr, (await ctx.db.get(written))!.caption.fr])).toEqual(["Nouvelle", "Déjà là"]);
+});

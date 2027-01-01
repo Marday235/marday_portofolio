@@ -515,3 +515,38 @@ export const syncSeedProjects = internalMutation({
     return { removed, added };
   },
 });
+
+/** Ajoute des légendes aux photos qui n'en ont pas encore ; celles écrites dans l'admin restent. */
+export const captionGallery = internalMutation({
+  args: { items: v.array(v.object({ id: v.id("gallery"), caption: galleryFields.caption })) },
+  handler: async (ctx, { items }) => {
+    let updated = 0;
+    for (const { id, caption } of items) {
+      const row = await ctx.db.get(id);
+      if (!row || row.caption.fr.trim()) continue;
+      await ctx.db.patch(id, { caption });
+      updated++;
+    }
+    return updated;
+  },
+});
+
+/** Maintenance : adresse d'envoi pour remplacer une photo depuis la ligne de commande. */
+export const maintenanceUploadUrl = internalMutation({
+  args: {},
+  handler: async (ctx) => await ctx.storage.generateUploadUrl(),
+});
+
+/**
+ * Remplace le fichier d'une photo (version allégée). L'ancien fichier reste dans
+ * le stockage : son identifiant est renvoyé pour pouvoir revenir en arrière.
+ */
+export const replaceGalleryImage = internalMutation({
+  args: { id: v.id("gallery"), imageId: v.id("_storage") },
+  handler: async (ctx, { id, imageId }) => {
+    const row = await ctx.db.get(id);
+    if (!row) return null;
+    await ctx.db.patch(id, { imageId });
+    return row.imageId ?? null;
+  },
+});

@@ -116,6 +116,10 @@
   to { transform: translateX(250%); }
 }
 
+/* Galerie : la barre qui compte le temps avant la photo suivante */
+.gallery-bar { transform-origin: left; animation: gallery-bar 5s linear both; }
+@keyframes gallery-bar { from { transform: scaleX(0); } }
+
 /* ───── Entrée de l'accueil : la ligne se trace, le nom monte, la photo suit ───── */
 .tricolor-h {
   height: 10px;

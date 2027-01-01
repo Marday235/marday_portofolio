@@ -1,6 +1,12 @@
 import type { Id } from "../../convex/_generated/dataModel";
 
-/** Réduit une image à 1600 px max et la convertit en WebP (souvent 10× plus léger). */
+const toBlob = (canvas: HTMLCanvasElement, type: string, quality: number) =>
+  new Promise<Blob | null>((r) => canvas.toBlob(r, type, quality));
+
+/**
+ * Réduit une image à 1600 px max et la convertit en WebP (souvent 10× plus léger).
+ * Safari ne sait pas créer de WebP et renvoie un PNG très lourd : on passe alors en JPEG.
+ */
 export async function compressImage(file: File, maxSize = 1600, quality = 0.82): Promise<Blob> {
   if (!file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml") {
     return file;
@@ -12,9 +18,17 @@ export async function compressImage(file: File, maxSize = 1600, quality = 0.82):
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, w, h);
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(bitmap, 0, 0, w, h);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", quality));
+  let blob = await toBlob(canvas, "image/webp", quality);
+  if (blob?.type !== "image/webp") {
+    // Le JPEG n'a pas de transparence : fond blanc au lieu de noir
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    blob = await toBlob(canvas, "image/jpeg", quality);
+  }
   return blob && blob.size < file.size ? blob : file;
 }
 
